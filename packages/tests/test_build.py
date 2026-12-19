@@ -297,7 +297,7 @@ def test_dockerfile_is_complete():
     assert "FROM archlinux:latest" in text
     for package in ("archiso", "base-devel", "rsync", "gettext", "git", "rust", "python"):
         assert re.search(rf"^\s+{re.escape(package)}\s*\\?$", text, re.M), package
-    assert 'ENTRYPOINT ["/src/build/build.sh"]' in text
+    assert 'ENTRYPOINT ["/bin/bash", "/src/build/build.sh"]' in text
 
 
 def test_iso_docs_exist_bilingually():
