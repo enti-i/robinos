@@ -7,6 +7,8 @@ Wants=greetd.service
 
 [Service]
 Type=oneshot
+StandardOutput=journal+console
+StandardError=journal+console
 RemainAfterExit=yes
 ExecStart=/usr/lib/robin/boot-smoke.sh
 
