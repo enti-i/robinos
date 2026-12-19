@@ -1,0 +1,22 @@
+# SPDX-FileCopyrightText: 2026 ro.bin contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+name: lockfile
+on:
+  push:
+    branches: [m5/session]
+permissions:
+  contents: write
+jobs:
+  lock:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo generate-lockfile
+      - run: |
+          if ! git diff --quiet Cargo.lock; then
+            git config user.name "ro.bin bot"
+            git config user.email "bot@robin.invalid"
+            git add Cargo.lock
+            git commit -m "chore(deps): regenerate Cargo.lock for M5-M9 crates"
+            git push
+          fi
