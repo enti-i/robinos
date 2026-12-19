@@ -76,7 +76,7 @@ def test_profiledef_renders_valid_shell_and_label(tmp_path):
         assert len(label) <= 32
         assert label == f"ROBIN_{edition.upper()}_0_1_0"
         for path in re.findall(r'\["([^"]+)"\]="\d+:\d+:\d+"', text):
-            source = PROFILES / "base/airootfs" / path
+            source = PROFILES / "base/airootfs" / path.lstrip("/")
             assert source.is_file() or Path(str(source) + ".in").is_file(), path
 
 
@@ -120,6 +120,24 @@ def test_enable_units_creates_wants_symlinks(tmp_path):
     assert "missing" in missing.stderr
 
 
+def test_enable_package_units_links_usr_lib(tmp_path):
+    root = tmp_path / "airootfs"
+    script = (
+        f'source "{BUILD}/lib/units.sh"; '
+        f'enable_package_units "{root}" greetd.service NetworkManager.service'
+    )
+    result = run(["bash", "-c", script])
+    assert result.returncode == 0, result.stderr
+    wants = root / "etc/systemd/system/multi-user.target.wants"
+    for unit in ("greetd.service", "NetworkManager.service"):
+        link = wants / unit
+        assert link.is_symlink()
+        assert os.readlink(link) == f"/usr/lib/systemd/system/{unit}"
+    bad = run(["bash", "-c", f'source "{BUILD}/lib/units.sh"; enable_package_units "{root}" not-a-unit'])
+    assert bad.returncode != 0
+    assert "not-a-unit" in bad.stderr
+
+
 def test_profile_layout_and_package_lists(tmp_path):
     base_list = PROFILES / "base/packages.base.x86_64"
     assert base_list.is_file()
@@ -142,7 +160,7 @@ def test_profile_layout_and_package_lists(tmp_path):
         "ollama",
         "gtk4",
         "gtk4-layer-shell",
-        "ttf-inter",
+        "inter-font",
         "ttf-jetbrains-mono",
         "foot",
         "firefox",
@@ -243,7 +261,7 @@ def test_build_script_cli_and_guards():
 
 def test_localrepo_script_contract():
     text = (BUILD / "lib/localrepo.sh").read_text()
-    for needle in ("build_localrepo", "makepkg", "repo-add", "robin-local.db.tar.zst", "SUDO_USER", "PKGBUILD"):
+    for needle in ("build_localrepo", "makepkg", "repo-add", "robin-local.db.tar.zst", "SUDO_USER", "PKGBUILD", "calamares"):
         assert needle in text, needle
 
 
@@ -279,7 +297,7 @@ def test_dockerfile_is_complete():
     assert "FROM archlinux:latest" in text
     for package in ("archiso", "base-devel", "rsync", "gettext", "git", "rust", "python"):
         assert re.search(rf"^\s+{re.escape(package)}\s*\\?$", text, re.M), package
-    assert 'ENTRYPOINT ["/src/build/build.sh"]' in text
+    assert 'ENTRYPOINT ["/bin/bash", "/src/build/build.sh"]' in text
 
 
 def test_iso_docs_exist_bilingually():

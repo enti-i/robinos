@@ -19,3 +19,23 @@ enable_units() {
         ln -sfn "$target" "$wants/$unit"
     done
 }
+
+enable_package_units() {
+    # enable_package_units AIROOTFS UNIT...
+    # Packages install their units to /usr/lib/systemd/system.
+    local root=$1
+    shift
+    local wants="$root/etc/systemd/system/multi-user.target.wants"
+    local unit
+    mkdir -p "$wants"
+    for unit in "$@"; do
+        case "$unit" in
+            *.service | *.target | *.socket) ;;
+            *)
+                printf 'enable_package_units: not a unit name: %s\n' "$unit" >&2
+                return 1
+                ;;
+        esac
+        ln -sfn "/usr/lib/systemd/system/$unit" "$wants/$unit"
+    done
+}

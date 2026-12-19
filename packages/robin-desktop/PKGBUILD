@@ -10,7 +10,7 @@ url="https://github.com/enti-i/robinos"
 license=('GPL-3.0-or-later')
 depends=('gtk4' 'gtk4-layer-shell' 'cairo' 'pango' 'glib2')
 makedepends=('cargo' 'python' 'gettext')
-optdepends=('ttf-inter: Inter UI font' 'ttf-jetbrains-mono: JetBrains Mono code font')
+optdepends=('inter-font: Inter UI font' 'ttf-jetbrains-mono: JetBrains Mono code font')
 source=()
 sha256sums=()
 

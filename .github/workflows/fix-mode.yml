@@ -1,0 +1,20 @@
+# SPDX-FileCopyrightText: 2026 ro.bin contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+name: fix-mode
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: m9/iso-deps
+      - name: Restore executable bits
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          chmod +x build/build.sh build/lib/*.sh profiles/base/airootfs/usr/lib/robin/boot-smoke.sh build/qemu-test.sh
+          git add -A
+          if git diff --cached --quiet; then echo "modes already set"; else git commit -m "chore: restore executable bits for build scripts"; git push; fi

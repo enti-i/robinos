@@ -21,6 +21,8 @@ WORK="$ROOT/build/work"
 REPO="$ROOT/build/repo/x86_64"
 UNITS=(
     robin-boot-smoke.service
+)
+PACKAGE_UNITS=(
     NetworkManager.service
     greetd.service
     bluetooth.service
@@ -149,6 +151,7 @@ build_edition() {
         "$profile/airootfs/etc/greetd/config.toml.in"
     chmod 0755 "$profile/airootfs/usr/lib/robin/boot-smoke.sh"
     enable_units "$profile/airootfs" "${UNITS[@]}"
+    enable_package_units "$profile/airootfs" "${PACKAGE_UNITS[@]}"
     log "building the ISO for ro.$e"
     mkarchiso -v -w "$WORK/iso-$e" -o "$OUT" "$profile" 2>&1 | tee "$logfile"
     iso=$(ls -1t "$OUT"/robin-"$e"-[0-9]*.iso 2>/dev/null | head -n 1 || true)

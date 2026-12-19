@@ -9,17 +9,47 @@ FROM archlinux:latest
 
 RUN pacman -Syu --noconfirm --needed \
         archiso \
+        grub \
+        curl \
+        cmake \
+        ninja \
+        extra-cmake-modules \
+        libglvnd \
+        kcoreaddons \
+        kpmcore \
+        libpwquality \
+        qt6-declarative \
+        qt6-svg \
+        qt6-tools \
+        qt6-translations \
+        yaml-cpp \
         base-devel \
         rsync \
         gettext \
         git \
         rust \
+        cargo \
         python \
         python-pytest \
         shellcheck \
         sudo \
+        pkgconf \
+        glib2 \
+        cairo \
+        pango \
+        gdk-pixbuf2 \
+        graphene \
+        gtk4 \
+        gtk4-layer-shell \
+        libinput \
+        seatd \
+        systemd-libs \
+        libdrm \
+        mesa \
+        libxkbcommon \
+        wayland \
     && pacman -Scc --noconfirm
 
 WORKDIR /src
 VOLUME ["/src/out"]
-ENTRYPOINT ["/src/build/build.sh"]
+ENTRYPOINT ["/bin/bash", "/src/build/build.sh"]
