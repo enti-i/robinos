@@ -9,6 +9,7 @@ FROM archlinux:latest
 
 RUN pacman -Syu --noconfirm --needed \
         archiso \
+        grub \
         base-devel \
         rsync \
         gettext \
