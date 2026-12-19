@@ -7,3 +7,5 @@
 - Verify enti-i identity and enti-i/robinos origin before writes. Use the GitHub skill or an explicitly approved fallback. Stop on missing access. Use milestone issues, m<N>/topic branches, Conventional Commits and PRs to protected main. Run the owner check in tools/ci/forbidden-terms.sh and recursive grep for the obsolete owner before pushing.
 - Verify packages via pacman -Si or AUR, crates via cargo search or cargo add and APIs via cargo doc. Use Rust formatting and Clippy with warnings denied, strict Bash and Python 3.11+. Write English comments and bilingual German/English documentation. Use gettext with English source and German translations.
 - Use original designs only. Include SPDX copyright and license metadata, GPL-3.0-or-later for code and CC-BY-SA-4.0 for original artwork. Preserve font licenses. Never commit secrets. Document live credentials and remove them during installation.
+
+Run `make dev-run` for Winit, `cargo run --locked -p robin-comp -- --backend headless` for a virtual output and `cargo test --locked --test session -- --include-ignored` on X11 with EGL.

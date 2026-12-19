@@ -1,3 +1,8 @@
 # SPDX-FileCopyrightText: 2026 ro.bin contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 version = 1
+
+[[annotations]]
+path = "Cargo.lock"
+SPDX-FileCopyrightText = "2026 ro.bin contributors"
+SPDX-License-Identifier = "GPL-3.0-or-later"

@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 ro.bin contributors
+// SPDX-License-Identifier: GPL-3.0-or-later
 //! Floating layout in output-local logical pixels, ordered back to front.
 
 use std::num::NonZeroU32;
@@ -78,6 +80,26 @@ impl<Id: Eq> Desktop<Id> {
             .rposition(|(_, rect)| rect.contains(x, y))?;
         self.stack[index..].rotate_left(1);
         self.focused()
+    }
+
+    pub fn resize_output(&mut self, output: Size) {
+        self.output = output;
+        for (_, rect) in &mut self.stack {
+            *rect = Rect::fit(output, rect.size, rect.x.into(), rect.y.into());
+        }
+    }
+
+    pub fn resize_surface(&mut self, id: &Id, size: Size) -> Option<Rect> {
+        let (_, rect) = self.stack.iter_mut().find(|(key, _)| key == id)?;
+        *rect = Rect::fit(self.output, size, rect.x.into(), rect.y.into());
+        Some(*rect)
+    }
+
+    pub fn surface_at(&self, x: u32, y: u32) -> Option<&(Id, Rect)> {
+        self.stack
+            .iter()
+            .rev()
+            .find(|(_, rect)| rect.contains(x, y))
     }
 
     pub fn move_surface(&mut self, id: &Id, x: i64, y: i64) -> Option<Rect> {

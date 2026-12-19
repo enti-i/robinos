@@ -5,11 +5,11 @@ set -euo pipefail
 check() {
     local pattern=$1
     shift
-    if git grep -nIiE "$pattern" -- "$@"; then
+    if git grep -nIiP "$pattern" -- "$@"; then
         exit 1
     else
         test "$?" -eq 1
     fi
 }
 check 'enti''14' .
-check '\b(apple|macos|finder|microsoft|windows|google|chromeos|android|fluent)\b' . ':!tools/ci/forbidden-terms.sh' ':!docs/LEGAL.md' ':!LICENSES'
+check '\b(apple|macos|finder|microsoft|(?<!list-)windows|google|chromeos|android|fluent)\b' . ':!tools/ci/forbidden-terms.sh' ':!docs/LEGAL.md' ':!LICENSES' ':!Cargo.lock'

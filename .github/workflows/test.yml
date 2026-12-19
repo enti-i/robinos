@@ -9,6 +9,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y libxkbcommon-dev libegl1-mesa-dev libgl1-mesa-dri xvfb xauth
       - run: cargo fmt --check
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings
       - run: make test
+      - run: LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a cargo test --locked --test session -- --ignored
