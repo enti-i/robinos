@@ -1,0 +1,109 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "SPDX-FileCopyrightText: 2026 ro.bin contributors\nSPDX-License-Identifier: GPL-3.0-or-later\n",
+  "title": "ro.bin icon style preset",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "theme": {
+      "type": "string",
+      "pattern": "^robin-[a-z]+$"
+    },
+    "tile": {
+      "enum": [
+        "squircle",
+        "rounded",
+        "circle"
+      ]
+    },
+    "tile_radius": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 58
+    },
+    "gradient": {
+      "type": "boolean"
+    },
+    "shadow": {
+      "enum": [
+        "soft",
+        "flat"
+      ]
+    },
+    "start_motif": {
+      "enum": [
+        "loop",
+        "pinwheel",
+        "sprout"
+      ]
+    },
+    "folder_motif": {
+      "enum": [
+        "curve",
+        "tab",
+        "pill"
+      ]
+    },
+    "palette": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "tile_top": {
+          "$ref": "#/$defs/color"
+        },
+        "tile_bottom": {
+          "$ref": "#/$defs/color"
+        },
+        "ink": {
+          "$ref": "#/$defs/color"
+        },
+        "accent": {
+          "$ref": "#/$defs/color"
+        },
+        "secondary": {
+          "$ref": "#/$defs/color"
+        }
+      },
+      "required": [
+        "tile_top",
+        "tile_bottom",
+        "ink",
+        "accent",
+        "secondary"
+      ]
+    },
+    "symbolic": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "light": {
+          "$ref": "#/$defs/color"
+        },
+        "dark": {
+          "$ref": "#/$defs/color"
+        }
+      },
+      "required": [
+        "light",
+        "dark"
+      ]
+    }
+  },
+  "required": [
+    "theme",
+    "tile",
+    "tile_radius",
+    "gradient",
+    "shadow",
+    "start_motif",
+    "folder_motif",
+    "palette",
+    "symbolic"
+  ],
+  "$defs": {
+    "color": {
+      "type": "string",
+      "pattern": "^#[0-9a-f]{6}$"
+    }
+  }
+}

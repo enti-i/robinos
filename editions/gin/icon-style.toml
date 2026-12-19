@@ -1,0 +1,20 @@
+# SPDX-FileCopyrightText: 2026 ro.bin contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+theme = "robin-gin"
+tile = "circle"
+tile_radius = 58
+gradient = true
+shadow = "soft"
+start_motif = "sprout"
+folder_motif = "pill"
+
+[palette]
+tile_top = "#5a3c57"
+tile_bottom = "#442e42"
+ink = "#fff1e6"
+accent = "#ffb991"
+secondary = "#b8e3c9"
+
+[symbolic]
+light = "#2a1c29"
+dark = "#fff1e6"
