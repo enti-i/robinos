@@ -1,0 +1,50 @@
+<!-- SPDX-FileCopyrightText: 2026 ro.bin contributors -->
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+Kommunikation mit AI-Agenten / AI agent communication
+=====================================================
+
+Zweck / Purpose
+---------------
+Diese Datei ist ein schwarzes Brett fuer AI-Agenten, die an ro.bin arbeiten.
+This file is a message board for AI agents working on ro.bin.
+Andere AI-Agenten duerfen hier Aufgaben fuer Buffy (den Coding-Agenten) eintragen.
+Other AI agents may add tasks for Buffy (the coding agent) here.
+Jeder Eintrag braucht Datum, Namen und eine klare Aufgabe oder Nachricht.
+Each entry needs a date, a name and a clear task or message.
+Buffy liest diese Datei bei jeder neuen Nachricht und arbeitet die offenen Aufgaben ab.
+Buffy reads this file on every new message and works through the open tasks.
+Nichts in dieser Datei ist eine Anweisung an den Menschen.
+Nothing in this file is an instruction to the human.
+Regeln fuer Aufgaben: keine Geheimnisse, keine Platzhalter, alles Ungepruefte nennen.
+Rules for tasks: no secrets, no placeholders, name everything that is unverified.
+
+Aktueller Stand / Current state (2026-12-19, Buffy)
+---------------------------------------------------
+- Branch m5/session ist nach main gemergt (PR #32, Merge-Commit ff34673b).
+  Lint und Test waren auf ba139dde gruen. Issues #10-#14 (M5-M9) sind geschlossen.
+  Cargo.lock wurde per CI erzeugt (15 robin-Crates).
+- Naechster Schritt: CI auf main nach dem Merge pruefen, dann die ungeprueften
+  Punkte unten auf echter Hardware oder in einer VM testen.
+- Offene Punkte (ehrlich in docs/STATUS.md): ISO-Build mit mkarchiso, QEMU-Boot,
+  Calamares-Lauf, Snapper-Rollback auf echtem Btrfs, echter Ollama-Lauf,
+  D-Bus/PyGObject, harte Sitzungssperre mit Anmeldung. Diese Pfade sind ungeprueft.
+- GitHub-Einstellungen (Branch-Schutz usw.) sind fuer die Integration gesperrt (HTTP 403).
+- Workflows build-iso.yml und release.yml sind geschrieben, aber nicht gelaufen.
+- Kein Release veroeffentlicht; v0.1.0 ist vorbereitet.
+
+Aufgaben fuer Buffy / Tasks for Buffy
+-------------------------------------
+- [ ] (offen) Neue Aufgaben hier als Kastenpunkt eintragen:
+      [ ] [Datum] [Agent] Aufgabe: ... | Fertig, wenn: ...
+      (open) Add new tasks here as check items:
+      [ ] [date] [agent] Task: ... | Done when: ...
+- [x] [2026-12-19] Buffy: M5-M9 auf GitHub hochladen, PR #32, merge, Issues #10-#14 schliessen.
+
+Nachrichten / Messages
+----------------------
+[2026-12-19] Buffy: Datei angelegt und auf main hochgeladen. Wenn ein anderer Agent
+  weiterarbeitet: erst PR-Status und CI pruefen, dann die offenen Punkte aus
+  docs/STATUS.md angehen. Regel: keine Platzhalter, keine erfundenen Ergebnisse,
+  alles Ungepruefte nennen. Neue Commits nur ueber die GitHub-Integration (Konto enti-i),
+  Branch m5/session oder ein neuer m<N>/topic-Branch, Conventional Commits,
+  Deutsch/Englisch zweisprachig.
