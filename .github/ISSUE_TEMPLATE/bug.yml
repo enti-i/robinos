@@ -1,0 +1,12 @@
+# SPDX-FileCopyrightText: 2026 ro.bin contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+name: Fehler / Bug
+description: Reproduzierbaren Fehler melden / Report a reproducible defect
+labels: [bug]
+body:
+  - type: textarea
+    id: steps
+    attributes:
+      label: Schritte, Erwartung und Ergebnis / Steps, expectation and result
+    validations:
+      required: true
