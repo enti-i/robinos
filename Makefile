@@ -8,3 +8,7 @@ lint:
 test:
 	cargo test --workspace --locked
 	python3 tools/ci/test.py -v
+
+.PHONY: dev-run
+dev-run:
+	cargo run --locked -p robin-comp -- --backend winit
