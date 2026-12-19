@@ -1,0 +1,9 @@
+# SPDX-FileCopyrightText: 2026 ro.bin contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+[workspace]
+resolver = "2"
+members = []
+
+[workspace.package]
+license = "GPL-3.0-or-later"
+repository = "https://github.com/enti-i/robinos"
