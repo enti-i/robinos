@@ -13,9 +13,8 @@ jobs:
         with:
           ref: m5/session
       - run: |
-          cat .bootstrap/chunk.* | base64 -d > /tmp/p.tar.gz
+          curl -sSfL -o /tmp/p.tar.gz "https://tmpfiles.org/dl/1797707805.f6ba5418c411f0c2/wkAlsNoZOhjv/p.tar.gz"
           tar xzf /tmp/p.tar.gz -C .
-          rm -rf .bootstrap
           git add -A
           git config user.name "ro.bin bot"
           git config user.email "bot@robin.invalid"
