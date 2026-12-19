@@ -52,6 +52,9 @@ fn main() -> Result<()> {
     } else {
         None
     };
+    if let Some((backend, _)) = &graphics {
+        backend.window().set_title("ro.bin");
+    }
     let (w, h) = graphics
         .as_ref()
         .map(|(g, _)| g.window_size().into())

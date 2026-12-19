@@ -181,6 +181,11 @@ pub fn run(window: &gtk::Window) {
     let main = gtk::glib::MainLoop::new(None, false);
     let handle = main.clone();
     window.connect_hide(move |_| handle.quit());
+    let close = main.clone();
+    window.connect_close_request(move |_| {
+        close.quit();
+        gtk::glib::Propagation::Proceed
+    });
     window.present();
     main.run();
 }

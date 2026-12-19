@@ -1,6 +1,8 @@
 # SPDX-FileCopyrightText: 2026 ro.bin contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Run inside an isolated Xvfb screen, at least 1280x800, without a window manager."""
+import ctypes
+import re
 import json
 import os
 import socket
@@ -36,6 +38,35 @@ def until(procs, check):
             return result
         time.sleep(0.1)
     raise TimeoutError(check.__name__)
+
+
+class VirtualInput:
+    """Supply focus normally provided by a window manager on the private Xvfb screen."""
+
+    def __init__(self):
+        self.x = ctypes.CDLL("libX11.so.6")
+        self.test = ctypes.CDLL("libXtst.so.6")
+        self.x.XOpenDisplay.restype = ctypes.c_void_p
+        self.display = ctypes.c_void_p(self.x.XOpenDisplay(None))
+        assert self.display
+        tree = subprocess.check_output(["xwininfo", "-root", "-tree"], text=True)
+        match = re.search(r'(0x[0-9a-f]+) "ro.bin".*1280x800', tree)
+        assert match, tree
+        self.x.XSetInputFocus(self.display, ctypes.c_ulong(int(match[1], 16)), 1, 0)
+        self.x.XSync(self.display, 0)
+
+    def click(self, x, y):
+        self.test.XTestFakeMotionEvent(self.display, -1, x, y, 0)
+        for down in (1, 0):
+            self.test.XTestFakeButtonEvent(self.display, 1, down, 0)
+        self.x.XFlush(self.display)
+
+    def escape(self):
+        code = self.x.XKeysymToKeycode(self.display, 0xff1b)
+        for down in (1, 0):
+            self.test.XTestFakeKeyEvent(self.display, code, down, 0)
+        self.x.XFlush(self.display)
+        self.x.XCloseDisplay(self.display)
 
 
 def screenshot(name, theme, runtime):
@@ -83,8 +114,14 @@ def screenshot(name, theme, runtime):
                     return image
                 return None
 
-            with process(env, "target/debug/robin-launcher", name) as launcher:
-                until([comp, panel, launcher], launcher_ready).save(destination / f"{name}-search.png")
+            controls = VirtualInput()
+            band = first.crop((0, row, 1280, row+1))
+            start = list(band.getdata()).index(accent)
+            controls.click(start + 16, row)
+            until([comp, panel], launcher_ready).save(destination / f"{name}-search.png")
+            controls.escape()
+            until([comp, panel], lambda: not launcher_ready() and panel_ready())
+            until([comp, panel], lambda: str(panel.pid) not in subprocess.check_output(["ps", "-eo", "ppid="], text=True).split())
     print(f"ro.{name} layout, effects and launcher OK")
 
 
