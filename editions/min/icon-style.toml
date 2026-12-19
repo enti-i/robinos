@@ -1,0 +1,20 @@
+# SPDX-FileCopyrightText: 2026 ro.bin contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+theme = "robin-min"
+tile = "squircle"
+tile_radius = 26
+gradient = true
+shadow = "soft"
+start_motif = "loop"
+folder_motif = "curve"
+
+[palette]
+tile_top = "#24485a"
+tile_bottom = "#112639"
+ink = "#f3f6ea"
+accent = "#66e6cf"
+secondary = "#ff865b"
+
+[symbolic]
+light = "#142137"
+dark = "#f3f6ea"

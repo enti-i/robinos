@@ -4,10 +4,20 @@
 lint:
 	reuse lint
 	bash tools/ci/forbidden-terms.sh
+	python3 -m compileall -q tools/ci tools/icons/robinicons tools/branding/robinbranding
 
 test:
 	cargo test --workspace --locked
 	python3 tools/ci/test.py -v
+	python3 -m pytest tools/icons -q
+	python3 -m pytest tools/branding -q
+
+.PHONY: icons branding
+icons:
+	PYTHONPATH=tools/icons python3 -m robinicons build --out target/icons
+
+branding:
+	PYTHONPATH=tools/branding python3 -m robinbranding build --out target/branding $(if $(FONT),--font $(FONT))
 
 .PHONY: dev-run
 dev-run:

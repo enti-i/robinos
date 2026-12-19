@@ -1,0 +1,20 @@
+# SPDX-FileCopyrightText: 2026 ro.bin contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+theme = "robin-win"
+tile = "rounded"
+tile_radius = 22
+gradient = false
+shadow = "flat"
+start_motif = "pinwheel"
+folder_motif = "tab"
+
+[palette]
+tile_top = "#27395f"
+tile_bottom = "#182542"
+ink = "#f7f9ff"
+accent = "#a6c8ff"
+secondary = "#ffd18f"
+
+[symbolic]
+light = "#142137"
+dark = "#f7f9ff"

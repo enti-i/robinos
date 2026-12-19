@@ -1,8 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160" role="img">
   <!-- SPDX-FileCopyrightText: 2026 ro.bin contributors -->
   <!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
   <title>ro.bin</title>
-  <metadata>Generator: tools/branding/logo.py</metadata>
+  <metadata>Generator: robinbranding 0.1.0; Variant: full; License: CC-BY-SA-4.0</metadata>
   <rect x="4" y="4" width="152" height="152" rx="46" fill="#112639"/>
   <path fill="#66e6cf" d="M37 121V73a36 36 0 0 1 36-36h22L75 57h-2a16 16 0 0 0-16 16v28z"/>
   <path fill="#f3f6ea" fill-rule="evenodd" d="M71 121V80l20-20v9a27 27 0 1 1-1 52zm17-26a10 10 0 1 0 20 0 10 10 0 1 0-20 0"/>
