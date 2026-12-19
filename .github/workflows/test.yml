@@ -8,9 +8,20 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - run: sudo apt-get update && sudo apt-get install -y libxkbcommon-dev libegl1-mesa-dev libgl1-mesa-dri xvfb xauth
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y libxkbcommon-dev libegl1-mesa-dev libgl1-mesa-dri libegl-mesa0 libgles2 libxkbcommon-x11-0 libxi6 libxrandr2 libxcursor1 libxinerama1 xkb-data xvfb xauth
       - run: cargo fmt --check
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings
       - run: make test
-      - run: LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a cargo test --locked --test session -- --ignored
+      - name: Nested compositor on software EGL
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+        shell: bash
+        run: |
+          set -o pipefail
+          if ! xvfb-run -a cargo test --locked --test session -- --ignored --nocapture 2>&1 | tee "$RUNNER_TEMP/nested.log"; then
+            tail -35 "$RUNNER_TEMP/nested.log" | while IFS= read -r line; do
+              printf '::error::%s\n' "$line"
+            done
+            exit 1
+          fi
