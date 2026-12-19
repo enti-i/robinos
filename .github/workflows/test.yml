@@ -30,7 +30,7 @@ jobs:
       - name: Session smoke test in winit
         run: make session-check
       - run: make check-software-rejection
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: panel-screenshots
           path: target/screens/*.png
