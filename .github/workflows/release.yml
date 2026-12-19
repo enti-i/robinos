@@ -1,0 +1,68 @@
+# SPDX-FileCopyrightText: 2026 ro.bin contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+name: release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+jobs:
+  iso:
+    uses: ./.github/workflows/build-iso.yml
+  release:
+    needs: iso
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          pattern: iso-*
+      - uses: actions/download-artifact@v4
+        with:
+          name: repo
+          path: artifacts/repo
+      - name: Generate SBOM and checksums
+        run: |
+          python3 tools/ci/sbom.py --out sbom.cdx.json
+          find artifacts -name '*.iso' -exec cp {} . \;
+          sha256sum robin-*-x86_64.iso > SHA256SUMS
+          cat SHA256SUMS
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
+        run: |
+          tag="${GITHUB_REF_NAME}"
+          gh release view "$tag" >/dev/null 2>&1 || \
+            gh release create "$tag" --title "ro.bin $tag" --notes-file CHANGELOG.md
+          gh release upload "$tag" robin-*-x86_64.iso SHA256SUMS sbom.cdx.json --clobber
+          if [ -n "${GPG_PRIVATE_KEY:-}" ]; then
+            printf '%s' "$GPG_PRIVATE_KEY" | gpg --batch --import
+            for iso in robin-*-x86_64.iso; do
+              gpg --batch --yes --detach-sign --armor "$iso"
+              gh release upload "$tag" "$iso.asc" --clobber
+            done
+          fi
+      - name: Stage robin-local package repository for Pages
+        run: |
+          mkdir -p site/x86_64
+          cp artifacts/repo/x86_64/* site/x86_64/
+          printf '<!doctype html><meta charset="utf-8"><title>robin-local</title><h1>robin-local pacman repository</h1><p>Add [robin-local] from the repository root to pacman.conf.</p>\n' > site/index.html
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+  pages:
+    needs: release
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,9 @@
+# SPDX-FileCopyrightText: 2026 ro.bin contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+[Unit]
+Description=ro.bin session
+Documentation=https://github.com/enti-i/robinos
+Wants=robin-ai.service
+
+[Install]
+WantedBy=graphical-session.target

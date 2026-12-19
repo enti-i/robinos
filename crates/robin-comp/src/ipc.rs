@@ -35,7 +35,12 @@ impl Control {
         })
     }
 
-    pub fn poll(&mut self, desktop: &Desktop<WlSurface>, locked: bool) -> io::Result<()> {
+    pub fn poll(
+        &mut self,
+        desktop: &Desktop<WlSurface>,
+        locked: bool,
+        soft_lock: &mut bool,
+    ) -> io::Result<()> {
         while self.peers.len() < 16 {
             let Some(stream) = self.socket.accept()? else {
                 break;
@@ -50,7 +55,13 @@ impl Control {
         }
         self.peers.retain_mut(|peer| {
             Instant::now() < peer.deadline
-                && match peer.advance(desktop, &mut self.effects, locked, &mut self.edition) {
+                && match peer.advance(
+                    desktop,
+                    &mut self.effects,
+                    locked,
+                    &mut self.edition,
+                    soft_lock,
+                ) {
                     Ok(pending) => pending,
                     Err(err) => err.kind() == io::ErrorKind::WouldBlock,
                 }
@@ -66,6 +77,7 @@ impl Request {
         effects: &mut Option<Effects>,
         locked: bool,
         edition: &mut Option<String>,
+        soft_lock: &mut bool,
     ) -> io::Result<bool> {
         if !self.sending {
             let mut chunk = [0; 512];
@@ -111,6 +123,14 @@ impl Request {
                             }
                             _ => json!({"error":"invalid effects"}),
                         }
+                    }
+                    Some("lock") => {
+                        *soft_lock = true;
+                        json!({"ok":true})
+                    }
+                    Some("unlock") => {
+                        *soft_lock = false;
+                        json!({"ok":true})
                     }
                     Some("get-theme") => json!({"effects":effects}),
                     _ => json!({"error":"unsupported command"}),

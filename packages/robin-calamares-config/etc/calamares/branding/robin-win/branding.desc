@@ -1,0 +1,27 @@
+# SPDX-FileCopyrightText: 2026 ro.bin contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Calamares branding for the ro.win edition (tokens from editions/win/theme.toml).
+---
+componentName: robin-win
+
+strings:
+    productName:         "ro.win"
+    shortProductName:    "ro.win"
+    version:             "0.1.0"
+    shortVersion:        "0.1"
+    versionedName:       "ro.win 0.1.0"
+    shortVersionedName:  "ro.win 0.1"
+    bootloaderEntryName: "ro.bin"
+    productUrl:          "https://github.com/enti-i/robinos"
+    supportUrl:          "https://github.com/enti-i/robinos/issues"
+    knownIssuesUrl:      "https://github.com/enti-i/robinos/issues"
+    releaseNotesUrl:     "https://github.com/enti-i/robinos/releases"
+
+style:
+    sidebarBackground:    "#182542"
+    sidebarText:          "#f7f9ff"
+    sidebarTextHighlight: "#8fbaff"
+    sidebarTextSelect:    "#101d2c"
+
+slideshow:               "show.qml"
+slideshowAPI:            1

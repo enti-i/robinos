@@ -1,0 +1,5 @@
+# SPDX-FileCopyrightText: 2026 ro.bin contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Live session only: the live user may run administrative tools without a
+# password. packages/robin-base-config removes this file during installation.
+live ALL=(ALL) NOPASSWD: ALL

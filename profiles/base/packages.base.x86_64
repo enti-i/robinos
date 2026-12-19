@@ -1,0 +1,85 @@
+# SPDX-FileCopyrightText: 2026 ro.bin contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Base packages for every ro.bin live image. build/build.sh merges this list
+# with profiles/<edition>/packages.edition.x86_64.
+# --- Base system ---
+base
+linux
+linux-firmware
+mkinitcpio
+mkinitcpio-archiso
+archiso
+syslinux
+btrfs-progs
+snapper
+snap-pac
+grub
+grub-btrfs
+efibootmgr
+os-prober
+sudo
+nano
+git
+python
+python-requests
+python-gobject
+# --- Session and desktop services ---
+greetd
+networkmanager
+bluez
+bluez-utils
+upower
+pipewire
+pipewire-pulse
+pipewire-alsa
+wireplumber
+polkit
+xdg-desktop-portal
+xdg-desktop-portal-gtk
+xdg-desktop-portal-wlr
+# --- Graphics and input ---
+mesa
+vulkan-icd-loader
+vulkan-intel
+vulkan-radeon
+intel-media-driver
+libinput
+xorg-xwayland
+# --- Fonts, toolkit and apps ---
+gtk4
+gtk4-layer-shell
+libadwaita
+pango
+cairo
+librsvg
+noto-fonts
+noto-fonts-emoji
+ttf-inter
+ttf-jetbrains-mono
+foot
+firefox
+# --- System tools ---
+firewalld
+cups
+fwupd
+iio-sensor-proxy
+plymouth
+# --- Local AI service (models are not shipped in the image) ---
+ollama
+# --- Live tools ---
+gparted
+arch-install-scripts
+dosfstools
+e2fsprogs
+ntfs-3g
+mtools
+memtest86+
+memtest86+-efi
+# --- Installer ---
+calamares
+# --- ro.bin packages from the robin-local repository ---
+robin-desktop
+robin-branding
+robin-ai
+robin-base-config
+robin-calamares-config

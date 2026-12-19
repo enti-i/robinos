@@ -1,0 +1,15 @@
+# SPDX-FileCopyrightText: 2026 ro.bin contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+# greetd configuration for the live image, rendered by build/build.sh.
+# The live user is logged in directly into the edition's session. When that
+# session ends, greetd falls back to the greeter inside our compositor.
+[terminal]
+vt = 1
+
+[default_session]
+command = "/usr/bin/robin-comp --backend drm --client /usr/bin/robin-greeter"
+user = "root"
+
+[initial_session]
+command = "/usr/bin/robin-session @EDITION@"
+user = "live"

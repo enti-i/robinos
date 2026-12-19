@@ -19,3 +19,273 @@ msgstr "Online"
 
 msgid "Offline"
 msgstr "Offline"
+
+msgid "Close"
+msgstr "Schließen"
+
+msgid "Cancel"
+msgstr "Abbrechen"
+
+msgid "Run"
+msgstr "Ausführen"
+
+msgid "Done"
+msgstr "Fertig"
+
+msgid "Cancelled"
+msgstr "Abgebrochen"
+
+msgid "Error"
+msgstr "Fehler"
+
+msgid "Failed"
+msgstr "Fehlgeschlagen"
+
+msgid "Thinking"
+msgstr "Denkt nach"
+
+msgid "Files"
+msgstr "Dateien"
+
+msgid "Back"
+msgstr "Zurück"
+
+msgid "Forward"
+msgstr "Vorwärts"
+
+msgid "Up"
+msgstr "Übergeordneter Ordner"
+
+msgid "Copy"
+msgstr "Kopieren"
+
+msgid "Cut"
+msgstr "Ausschneiden"
+
+msgid "Paste"
+msgstr "Einfügen"
+
+msgid "Move to trash"
+msgstr "In den Papierkorb verschieben"
+
+msgid "Refresh"
+msgstr "Aktualisieren"
+
+msgid "Home"
+msgstr "Persönlicher Ordner"
+
+msgid "Documents"
+msgstr "Dokumente"
+
+msgid "Downloads"
+msgstr "Downloads"
+
+msgid "Music"
+msgstr "Musik"
+
+msgid "Pictures"
+msgstr "Bilder"
+
+msgid "Videos"
+msgstr "Videos"
+
+msgid "Trash"
+msgstr "Papierkorb"
+
+msgid "Settings"
+msgstr "Einstellungen"
+
+msgid "Appearance"
+msgstr "Darstellung"
+
+msgid "Display"
+msgstr "Anzeige"
+
+msgid "Network"
+msgstr "Netzwerk"
+
+msgid "Sound"
+msgstr "Ton"
+
+msgid "Input"
+msgstr "Eingabe"
+
+msgid "Snapshots"
+msgstr "Snapshots"
+
+msgid "AI"
+msgstr "KI"
+
+msgid "About"
+msgstr "Über"
+
+msgid "Light"
+msgstr "Hell"
+
+msgid "Dark"
+msgstr "Dunkel"
+
+msgid "Auto"
+msgstr "Automatisch"
+
+msgid "Apply accent"
+msgstr "Akzent anwenden"
+
+msgid "Accent changes apply to newly opened apps."
+msgstr "Akzentänderungen gelten für neu geöffnete Apps."
+
+msgid "Enter a color like #64e2c6"
+msgstr "Gib eine Farbe wie #64e2c6 ein"
+
+msgid "Accent saved"
+msgstr "Akzent gespeichert"
+
+msgid "Scale 1.0 on one output."
+msgstr "Skalierung 1.0 an einem Ausgang."
+
+msgid "Multi-monitor and night light are not available yet."
+msgstr "Mehrere Monitore und Nachtlicht sind noch nicht verfügbar."
+
+msgid "Toggle Wi-Fi"
+msgstr "WLAN umschalten"
+
+msgid "Toggle Bluetooth"
+msgstr "Bluetooth umschalten"
+
+msgid "Wi-Fi on"
+msgstr "WLAN an"
+
+msgid "Wi-Fi off"
+msgstr "WLAN aus"
+
+msgid "Wi-Fi unknown"
+msgstr "WLAN unbekannt"
+
+msgid "Bluetooth on"
+msgstr "Bluetooth an"
+
+msgid "Bluetooth off"
+msgstr "Bluetooth aus"
+
+msgid "Bluetooth unknown"
+msgstr "Bluetooth unbekannt"
+
+msgid "Mute"
+msgstr "Stumm"
+
+msgid "Muted"
+msgstr "Stummgeschaltet"
+
+msgid "Audio unavailable"
+msgstr "Ton nicht verfügbar"
+
+msgid "Super: search"
+msgstr "Super: Suche"
+
+msgid "Super + Space: AI assistant"
+msgstr "Super + Leertaste: KI-Assistent"
+
+msgid "Alt + Tab: switch window"
+msgstr "Alt + Tab: Fenster wechseln"
+
+msgid "Super + arrows: snap window"
+msgstr "Super + Pfeiltasten: Fenster einrasten"
+
+msgid "Super + Page Up/Down: workspace"
+msgstr "Super + Bild auf/ab: Arbeitsfläche"
+
+msgid "No snapshots available"
+msgstr "Keine Snapshots verfügbar"
+
+msgid "Restore"
+msgstr "Zurücksetzen"
+
+msgid "Restore this snapshot?"
+msgstr "Diesen Snapshot zurücksetzen?"
+
+msgid "Restore failed"
+msgstr "Zurücksetzen fehlgeschlagen"
+
+msgid "Snapshot restored. Reboot to use it."
+msgstr "Snapshot zurückgesetzt. Neu starten, um ihn zu nutzen."
+
+msgid "Save model"
+msgstr "Modell speichern"
+
+msgid "Clear history"
+msgstr "Verlauf löschen"
+
+msgid "AI service not available"
+msgstr "KI-Dienst nicht erreichbar"
+
+msgid "AI service not installed"
+msgstr "KI-Dienst nicht installiert"
+
+msgid "Privileged commands need confirmation."
+msgstr "Privilegierte Befehle brauchen eine Bestätigung."
+
+msgid "Models are downloaded only on request."
+msgstr "Modelle werden nur auf Anfrage geladen."
+
+msgid "Artwork: CC-BY-SA-4.0"
+msgstr "Grafiken: CC-BY-SA-4.0"
+
+msgid "Quick settings"
+msgstr "Schnelleinstellungen"
+
+msgid "Wi-Fi"
+msgstr "WLAN"
+
+msgid "Bluetooth"
+msgstr "Bluetooth"
+
+msgid "Dark mode"
+msgstr "Dunkelmodus"
+
+msgid "Lock"
+msgstr "Sperren"
+
+msgid "Restart"
+msgstr "Neu starten"
+
+msgid "Power off"
+msgstr "Herunterfahren"
+
+msgid "Screen locked"
+msgstr "Bildschirm gesperrt"
+
+msgid "Password"
+msgstr "Passwort"
+
+msgid "Unlock"
+msgstr "Entsperren"
+
+msgid "Wrong password"
+msgstr "Falsches Passwort"
+
+msgid "User name"
+msgstr "Benutzername"
+
+msgid "Sign in"
+msgstr "Anmelden"
+
+msgid "Sign in failed"
+msgstr "Anmeldung fehlgeschlagen"
+
+msgid "Signing in"
+msgstr "Anmeldung läuft"
+
+msgid "Starting session"
+msgstr "Sitzung startet"
+
+msgid "Enter a user name"
+msgstr "Gib einen Benutzernamen ein"
+
+msgid "Ask ro.bin AI"
+msgstr "ro.bin AI fragen"
+
+msgid "Volume"
+msgstr "Lautstärke"
+
+msgid "Brightness"
+msgstr "Helligkeit"

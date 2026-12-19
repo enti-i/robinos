@@ -8,6 +8,7 @@ mod layers;
 mod lock;
 mod server;
 
+use robin_comp::parse_args;
 use server::{Peer, Server};
 use smithay::{
     backend::{
@@ -45,19 +46,22 @@ use winit::platform::pump_events::PumpStatus;
 type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 
 fn main() -> Result<()> {
-    let args: Vec<_> = env::args().skip(1).collect();
-    let backend = match args.as_slice() {
-        [] if env::var_os("WAYLAND_DISPLAY").is_some() || env::var_os("DISPLAY").is_some() => {
+    let options = match parse_args(env::args().skip(1)) {
+        Ok(options) => options,
+        Err(error) => {
+            return Err(format!(
+                "{error}; usage: robin-comp [--backend headless|winit|drm] [--client PROGRAM]"
+            )
+            .into());
+        }
+    };
+    let backend = match options.backend.as_deref() {
+        Some(name) => name,
+        None if env::var_os("WAYLAND_DISPLAY").is_some() || env::var_os("DISPLAY").is_some() => {
             "winit"
         }
-        [] if std::path::Path::new("/dev/dri").exists() => "drm",
-        [] => "headless",
-        [flag, name]
-            if flag == "--backend" && matches!(name.as_str(), "winit" | "headless" | "drm") =>
-        {
-            name.as_str()
-        }
-        _ => return Err("usage: robin-comp [--backend headless|winit|drm]".into()),
+        None if std::path::Path::new("/dev/dri").exists() => "drm",
+        None => "headless",
     };
     let mut direct = if backend == "drm" {
         Some(direct::Direct::open()?)
@@ -135,9 +139,25 @@ fn main() -> Result<()> {
         "WAYLAND_DISPLAY={}",
         socket.socket_name().unwrap().to_string_lossy()
     );
+    let mut client = if let Some(program) = &options.client {
+        Some(
+            std::process::Command::new(program)
+                .env("WAYLAND_DISPLAY", socket.socket_name().unwrap())
+                .env("GDK_BACKEND", "wayland")
+                .env("GSK_RENDERER", "cairo")
+                .spawn()?,
+        )
+    } else {
+        None
+    };
     let start = Instant::now();
     loop {
         let tick = Instant::now();
+        if let Some(child) = &mut client
+            && let Ok(Some(_)) = child.try_wait()
+        {
+            break;
+        }
         if let Some((_, events)) = &mut graphics {
             let mut closed = false;
             let status = events.dispatch_new_events(|event| match event {
@@ -160,7 +180,7 @@ fn main() -> Result<()> {
                 .insert_client(stream, Arc::new(Peer::default()))?;
         }
         display.dispatch_clients(&mut state)?;
-        ipc.poll(&state.desktop, state.lock.is_some())?;
+        ipc.poll(&state.desktop, state.lock.is_some(), &mut state.soft_lock)?;
         state.effects = ipc.effects;
         if let Some(edition) = ipc.edition.take() {
             state.edition = Some(edition);

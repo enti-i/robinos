@@ -1,0 +1,136 @@
+#!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2026 ro.bin contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+# List and restore Btrfs snapshots of the root configuration.
+# Machine-readable output of `list`: ID<TAB>DATE<TAB>TYPE<TAB>DESCRIPTION.
+set -euo pipefail
+
+usage() {
+    cat <<'EOF'
+Verwendung: robin-rollback <Befehl> [Optionen]
+
+  list                    Snapshots auflisten (ID, Datum, Typ, Beschreibung; Tabulator-getrennt)
+  rollback <ID> [--yes]   Snapshot <ID> zurücksetzen; --yes überspringt die Rückfrage
+  --help                  Diese Hilfe anzeigen
+
+Nach dem Zurücksetzen muss das System neu gestartet werden.
+EOF
+}
+
+list_snapshots() {
+    local output
+    output="$(snapper -c root list)" || {
+        echo "Fehler: Snapshot-Liste konnte nicht gelesen werden." >&2
+        exit 1
+    }
+    printf '%s\n' "$output" | awk -F'|' '
+        function trim(s) { gsub(/^[ \t]+|[ \t]+$/, "", s); return s }
+        NR == 1 {
+            count = split($0, header, "|")
+            for (i = 1; i <= count; i++) {
+                name = trim(header[i])
+                if (name == "#") id_col = i
+                else if (name == "Type") type_col = i
+                else if (name == "Date") date_col = i
+                else if (name == "Description") desc_col = i
+            }
+            if (!id_col || !type_col || !date_col || !desc_col) {
+                print "Fehler: Unbekanntes Format der Snapshot-Liste." > "/dev/stderr"
+                failed = 1
+                exit 1
+            }
+            next
+        }
+        {
+            count = split($0, cell, "|")
+            if (count < 4) next
+            value = trim(cell[id_col])
+            if (value !~ /^[0-9]+$/) next
+            # Snapshot 0 is the volatile current entry, not restorable.
+            if (value == "0") next
+            description = trim(cell[desc_col])
+            if (description == "") description = "-"
+            printf "%s\t%s\t%s\t%s\n", value, trim(cell[date_col]), trim(cell[type_col]), description
+        }
+    ' | sort -t $'\t' -k1,1n
+}
+
+rollback() {
+    local id="" assume_yes=0 entry answer=""
+    while (($# > 0)); do
+        case "$1" in
+            --yes | -y) assume_yes=1 ;;
+            -h | --help)
+                usage; exit 0
+                ;;
+            -*)
+                echo "Unbekannte Option: $1" >&2
+                usage >&2; exit 2
+                ;;
+            *)
+                if [[ -n "$id" ]]; then
+                    echo "Fehler: Zu viele Argumente." >&2
+                    exit 2
+                fi
+                id="$1"
+                ;;
+        esac
+        shift
+    done
+    if [[ ! "$id" =~ ^[0-9]+$ ]]; then
+        echo "Fehler: Snapshot-ID fehlt oder ist ungültig." >&2
+        usage >&2
+        exit 2
+    fi
+
+    entry="$(list_snapshots | awk -F'\t' -v target="$id" '$1 == target { print; exit }')"
+    if [[ -z "$entry" ]]; then
+        echo "Fehler: Snapshot $id existiert nicht." >&2
+        exit 1
+    fi
+    local sid date kind description
+    IFS=$'\t' read -r sid date kind description <<<"$entry"
+    echo "Snapshot $sid vom $date ($kind): $description"
+
+    if ((assume_yes == 0)); then
+        if ! read -r -p "Diesen Snapshot zurücksetzen? Das System startet danach vom Snapshot-Stand. [j/N] " answer; then
+            echo "Fehler: Keine interaktive Eingabe. Nutze --yes für nicht-interaktive Aufrufe." >&2
+            exit 2
+        fi
+        case "$answer" in
+            j | J | ja | Ja | y | Y | yes) ;;
+            *)
+                echo "Abgebrochen."; exit 1
+                ;;
+        esac
+    fi
+
+    if ! snapper -c root rollback "$sid"; then
+        echo "Fehler: snapper rollback $sid fehlgeschlagen." >&2
+        exit 1
+    fi
+    echo "Snapshot $sid wurde zurückgesetzt. Neustart erforderlich."
+}
+
+if (($# == 0)); then
+    usage >&2
+    exit 2
+fi
+command="$1"
+shift
+case "$command" in
+    list)
+        if (($# > 0)); then
+            echo "Fehler: 'list' erwartet keine Argumente." >&2
+            exit 2
+        fi
+        list_snapshots
+        ;;
+    rollback) rollback "$@" ;;
+    -h | --help | help) usage ;;
+    *)
+        echo "Unbekannter Befehl: $command" >&2
+        usage >&2
+        exit 2
+        ;;
+esac

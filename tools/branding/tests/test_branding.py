@@ -3,7 +3,6 @@
 """Checks for generated logos, wallpapers, Plymouth, GRUB and release texts."""
 import os
 from pathlib import Path
-import re
 import shlex
 import struct
 import subprocess

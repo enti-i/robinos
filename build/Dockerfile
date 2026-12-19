@@ -1,0 +1,25 @@
+# SPDX-FileCopyrightText: 2026 ro.bin contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Build container for ro.bin ISO images. Run with --privileged because
+# mkarchiso mounts loop devices and needs access to /dev/loop-control.
+#
+#   docker build -f build/Dockerfile -t robin-iso .
+#   docker run --rm --privileged -v "$PWD/out:/src/out" robin-iso --edition min
+FROM archlinux:latest
+
+RUN pacman -Syu --noconfirm --needed \
+        archiso \
+        base-devel \
+        rsync \
+        gettext \
+        git \
+        rust \
+        python \
+        python-pytest \
+        shellcheck \
+        sudo \
+    && pacman -Scc --noconfirm
+
+WORKDIR /src
+VOLUME ["/src/out"]
+ENTRYPOINT ["/src/build/build.sh"]

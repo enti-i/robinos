@@ -1,0 +1,56 @@
+# SPDX-FileCopyrightText: 2026 ro.bin contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+name: build-iso
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version string for the ISO label
+        default: 0.1.0
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  iso:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        edition: [min, win, gin]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Free disk space
+        run: sudo rm -rf /usr/share/dotnet /opt/ghc /opt/hostedtoolcache/CodeQL || true; find /usr/local/lib -maxdepth 1 -name "and*oid" -exec sudo rm -rf {} +
+      - name: Build the ISO in an Arch container
+        run: |
+          version="${{ github.event.inputs.version || '0.1.0' }}"
+          version="${version#v}"
+          mkdir -p out
+          docker build -f build/Dockerfile -t robin-iso .
+          docker run --rm --privileged -v "$PWD:/src" -w /src robin-iso \
+            --edition "${{ matrix.edition }}" --out /src/out --version "$version"
+          sudo chown -R "$(id -u):$(id -g)" out build/repo
+      - name: Smoke test in QEMU (UEFI and BIOS)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y qemu-system-x86 ovmf
+          iso=$(ls out/robin-${{ matrix.edition }}-*-x86_64.iso | head -1)
+          bash build/qemu-test.sh "$iso" "${{ matrix.edition }}"
+      - name: Check ISO size limit
+        run: |
+          iso=$(ls out/robin-${{ matrix.edition }}-*-x86_64.iso | head -1)
+          size=$(stat -c %s "$iso")
+          test "$size" -lt 2147483648
+      - uses: actions/upload-artifact@v4
+        with:
+          name: iso-${{ matrix.edition }}
+          path: |
+            out/robin-${{ matrix.edition }}-*-x86_64.iso
+            out/SHA256SUMS
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: matrix.edition == 'min'
+        with:
+          name: repo
+          path: build/repo/x86_64/
+          if-no-files-found: error

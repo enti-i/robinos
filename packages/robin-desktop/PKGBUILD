@@ -1,0 +1,58 @@
+# SPDX-FileCopyrightText: 2026 ro.bin contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Built from the repository checkout; packages/robin-desktop is part of the tree.
+pkgname=robin-desktop
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="ro.bin desktop: compositor, shell components, apps, icons and translations"
+arch=('x86_64')
+url="https://github.com/enti-i/robinos"
+license=('GPL-3.0-or-later')
+depends=('gtk4' 'gtk4-layer-shell' 'cairo' 'pango' 'glib2')
+makedepends=('cargo' 'python' 'gettext')
+optdepends=('ttf-inter: Inter UI font' 'ttf-jetbrains-mono: JetBrains Mono code font')
+source=()
+sha256sums=()
+
+_root="$startdir/../.."
+_bins=(
+    robin-comp
+    robin-panel
+    robin-launcher
+    robin-session
+    robin-dock
+    robin-notify
+    robin-quick
+    robin-osd
+    robin-lock
+    robin-greeter
+    robin-files
+    robin-settings
+    robin-overlay
+)
+
+build() {
+    cd "$_root" || return 1
+    cargo build --release --locked
+    PYTHONPATH=tools/icons python3 -m robinicons build --edition all --out target/pkg-icons --no-cache
+    msgfmt po/de.po -o target/robin.mo
+}
+
+package() {
+    cd "$_root" || return 1
+    local bin theme edition
+    for bin in "${_bins[@]}"; do
+        install -Dm755 "target/release/$bin" "$pkgdir/usr/bin/$bin"
+    done
+    for edition in min win gin; do
+        install -d "$pkgdir/usr/share/robin/editions/$edition"
+        cp -a "editions/$edition/." "$pkgdir/usr/share/robin/editions/$edition/"
+    done
+    install -d "$pkgdir/usr/share/icons"
+    for theme in robin-min robin-win robin-gin robin-base; do
+        cp -a "target/pkg-icons/$theme" "$pkgdir/usr/share/icons/$theme"
+    done
+    install -Dm644 target/robin.mo "$pkgdir/usr/share/locale/de/LC_MESSAGES/robin.mo"
+    install -d "$pkgdir/usr/share/applications"
+    install -m644 "$startdir"/files/*.desktop "$pkgdir/usr/share/applications/"
+}

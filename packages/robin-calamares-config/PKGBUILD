@@ -1,0 +1,31 @@
+# SPDX-FileCopyrightText: 2026 ro.bin contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Calamares configuration and branding for ro.bin.
+pkgname=robin-calamares-config
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Calamares configuration and branding for ro.bin"
+arch=('any')
+url="https://github.com/enti-i/robinos"
+license=('GPL-3.0-or-later')
+depends=('calamares' 'robin-base-config')
+optdepends=('ckbcomp: console keymap support for the keyboard module')
+source=()
+sha256sums=()
+
+package() {
+    install -d "$pkgdir/etc/calamares"
+    install -Dm644 "$startdir/etc/calamares/settings.conf" "$pkgdir/etc/calamares/settings.conf"
+    for module in welcome locale keyboard partition mount unpackfs bootloader users \
+        summary finished shellprocess-robin-postinstall; do
+        install -Dm644 "$startdir/etc/calamares/$module.conf" \
+            "$pkgdir/etc/calamares/$module.conf"
+    done
+    for brand in robin robin-min robin-win robin-gin; do
+        install -d "$pkgdir/etc/calamares/branding/$brand"
+        install -Dm644 "$startdir/etc/calamares/branding/$brand/branding.desc" \
+            "$pkgdir/etc/calamares/branding/$brand/branding.desc"
+        install -Dm644 "$startdir/etc/calamares/branding/$brand/show.qml" \
+            "$pkgdir/etc/calamares/branding/$brand/show.qml"
+    done
+}
