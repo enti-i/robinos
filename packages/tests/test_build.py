@@ -120,6 +120,24 @@ def test_enable_units_creates_wants_symlinks(tmp_path):
     assert "missing" in missing.stderr
 
 
+def test_enable_package_units_links_usr_lib(tmp_path):
+    root = tmp_path / "airootfs"
+    script = (
+        f'source "{BUILD}/lib/units.sh"; '
+        f'enable_package_units "{root}" greetd.service NetworkManager.service'
+    )
+    result = run(["bash", "-c", script])
+    assert result.returncode == 0, result.stderr
+    wants = root / "etc/systemd/system/multi-user.target.wants"
+    for unit in ("greetd.service", "NetworkManager.service"):
+        link = wants / unit
+        assert link.is_symlink()
+        assert os.readlink(link) == f"/usr/lib/systemd/system/{unit}"
+    bad = run(["bash", "-c", f'source "{BUILD}/lib/units.sh"; enable_package_units "{root}" not-a-unit'])
+    assert bad.returncode != 0
+    assert "not-a-unit" in bad.stderr
+
+
 def test_profile_layout_and_package_lists(tmp_path):
     base_list = PROFILES / "base/packages.base.x86_64"
     assert base_list.is_file()
