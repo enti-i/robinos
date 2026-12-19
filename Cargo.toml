@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 [workspace]
 resolver = "2"
-members = []
+members = ["crates/robin-comp"]
 
 [workspace.package]
 license = "GPL-3.0-or-later"

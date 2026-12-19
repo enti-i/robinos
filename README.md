@@ -12,7 +12,7 @@ ro.bin ist eine geplante Arch-basierte Linux-Distribution für x86_64.
 Drei Desktops sollen denselben Wayland-Compositor nutzen. Je nach Edition
 ändern sich die Anordnung der Bedienelemente, die Gesten und die Tastenkürzel.
 
-**Stand M0** · Das Repository enthält die Projektregeln und Prüfwerkzeuge.
+**Stand M1 · in Arbeit** · Der Rust-Kern verwaltet Fensterpositionen, Stapelreihenfolge und Fokus.
 Es gibt noch kein installierbares ISO und keine startbare Desktop-Sitzung.
 
 | Edition | Bedienung | Geplantes Layout |
@@ -30,7 +30,7 @@ ro.bin is a planned Arch-based Linux distribution for x86_64.
 Three desktops will share a Wayland compositor. Each edition will define
 its own layout, gestures and keyboard shortcuts.
 
-**M0** · This repository contains project guidelines and validation tools.
+**M1 in progress** · The Rust core handles window placement, stacking and focus.
 There is no installable ISO or runnable desktop session yet.
 
 | Edition | Input | Planned layout |
@@ -44,14 +44,14 @@ Model downloads will be optional after installation.
 
 ## Lokal prüfen / Run checks
 
-Voraussetzungen / Requirements · Git, Bash, GNU Make, Python 3.11+, uv
+Voraussetzungen / Requirements · Git, Bash, GNU Make, Python 3.11+, uv, Rust stable (Cargo, rustfmt, Clippy)
 
 ```bash
 git clone https://github.com/enti-i/robinos.git
 cd robinos
 uv tool install reuse==6.3.0
 export PATH="$(uv tool dir --bin):$PATH"
-make lint
+cargo test --workspace --locked
 make test
 ```
 
