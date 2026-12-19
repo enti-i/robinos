@@ -1,0 +1,21 @@
+# SPDX-FileCopyrightText: 2026 ro.bin contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Fallback preset. Every edition theme inherits robin-base.
+theme = "robin-base"
+tile = "squircle"
+tile_radius = 26
+gradient = true
+shadow = "flat"
+start_motif = "loop"
+folder_motif = "tab"
+
+[palette]
+tile_top = "#2c3e50"
+tile_bottom = "#1b2836"
+ink = "#f1f5f9"
+accent = "#8fd3ff"
+secondary = "#ffb38a"
+
+[symbolic]
+light = "#101a24"
+dark = "#f1f5f9"
