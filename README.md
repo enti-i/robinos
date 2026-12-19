@@ -1,5 +1,7 @@
 <!-- SPDX-FileCopyrightText: 2026 ro.bin contributors -->
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<img src="assets/robin.svg" width="112" height="112" alt="ro.bin Logo">
+
 # ro.bin
 
 [Deutsch](#deutsch) · [English](#english) · [Status](docs/STATUS.md) · [M0](https://github.com/enti-i/robinos/issues/1)
