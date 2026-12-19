@@ -76,7 +76,7 @@ def test_profiledef_renders_valid_shell_and_label(tmp_path):
         assert len(label) <= 32
         assert label == f"ROBIN_{edition.upper()}_0_1_0"
         for path in re.findall(r'\["([^"]+)"\]="\d+:\d+:\d+"', text):
-            source = PROFILES / "base/airootfs" / path
+            source = PROFILES / "base/airootfs" / path.lstrip("/")
             assert source.is_file() or Path(str(source) + ".in").is_file(), path
 
 
