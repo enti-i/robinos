@@ -212,7 +212,6 @@ def test_bad_presets_fail_with_clear_message(tmp_path, change, message):
         data["palette"] = change["palette"]
     else:
         data.update(change)
-
     def scalar(value):
         if isinstance(value, bool):
             return str(value).lower()

@@ -17,7 +17,7 @@ LOGO_PALETTE = {
 # Geometry in a 160 unit square. Stem, shoulder, loop and dot form the mark:
 # a stylised r inside a closed loop with an accent dot.
 STEM = "M37 121V73a36 36 0 0 1 36-36h22L75 57h-2a16 16 0 0 0-16 16v28z"
-LOOP = "M71 121V80l20-20v9a27 27 0 1 1-1 52zm17-26a10 10 0 1 0 20 0 10 10 0 0 0-20 0"
+LOOP = "M71 121V80l20-20v9a27 27 0 1 1-1 52zm17-26a10 10 0 1 0 20 0 10 10 0 1 0-20 0"
 DOT = (115, 45, 10)
 TILE = (4, 4, 152, 152, 46)
 
