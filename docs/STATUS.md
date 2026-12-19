@@ -6,6 +6,7 @@
 | --- | --- | --- |
 | M0 | Öffentliches Repository / Public repository | done |
 | M0 | Lizenzen, CI, GitHub-Einstellungen / Licensing, CI, GitHub settings | in progress |
+| M1 | Fensterpositionen und Fokus / Window placement and focus | done |
 | M1 | Zwei Fenster im Headless-Test / Two surfaces in a headless test | planned |
 | M2–M3 | Panel, Eingabe und Grafik / Panel, input and rendering | planned |
 | M4–M5 | Symbole, Sitzung und Apps / Icons, session and apps | planned |

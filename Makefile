@@ -6,4 +6,5 @@ lint:
 	bash tools/ci/forbidden-terms.sh
 
 test:
+	cargo test --workspace --locked
 	python3 tools/ci/test.py -v
