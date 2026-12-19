@@ -41,14 +41,14 @@ jobs:
           iso=$(ls out/robin-${{ matrix.edition }}-*-x86_64.iso | head -1)
           size=$(stat -c %s "$iso")
           test "$size" -lt 2147483648
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: iso-${{ matrix.edition }}
           path: |
             out/robin-${{ matrix.edition }}-*-x86_64.iso
             out/SHA256SUMS
           if-no-files-found: error
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: matrix.edition == 'min'
         with:
           name: repo
