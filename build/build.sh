@@ -26,6 +26,7 @@ PACKAGE_UNITS=(
     NetworkManager.service
     greetd.service
     bluetooth.service
+    seatd.service
 )
 ISOS=()
 
