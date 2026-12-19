@@ -10,7 +10,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: pipx install reuse==6.3.0
-      - run: pipx install ruff==0.17.8 shfmt-py==3.15.0
+      - run: pipx install ruff==0.17.8 shfmt-py==4.3.0
       - name: Install cargo-deny
         run: |
           curl -sSfL https://github.com/EmbarkStudios/cargo-deny/releases/download/0.22.3/cargo-deny-0.22.3-x86_64-unknown-linux-musl.tar.gz | sudo tar -xz -C /usr/local/bin --strip-components=1
