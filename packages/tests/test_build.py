@@ -160,7 +160,7 @@ def test_profile_layout_and_package_lists(tmp_path):
         "ollama",
         "gtk4",
         "gtk4-layer-shell",
-        "ttf-inter",
+        "inter-font",
         "ttf-jetbrains-mono",
         "foot",
         "firefox",
@@ -261,7 +261,7 @@ def test_build_script_cli_and_guards():
 
 def test_localrepo_script_contract():
     text = (BUILD / "lib/localrepo.sh").read_text()
-    for needle in ("build_localrepo", "makepkg", "repo-add", "robin-local.db.tar.zst", "SUDO_USER", "PKGBUILD"):
+    for needle in ("build_localrepo", "makepkg", "repo-add", "robin-local.db.tar.zst", "SUDO_USER", "PKGBUILD", "calamares"):
         assert needle in text, needle
 
 
