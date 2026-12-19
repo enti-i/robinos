@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! One JSON line per request. Slow or disconnected clients cannot stall frame dispatch.
 use robin_comp::Desktop;
+use robin_ipc::Effects;
 use serde_json::{Value, json};
 use smithay::reexports::wayland_server::{ListeningSocket, protocol::wl_surface::WlSurface};
 use std::{
@@ -13,6 +14,7 @@ use std::{
 pub struct Control {
     socket: ListeningSocket,
     peers: Vec<Request>,
+    effects: Option<Effects>,
 }
 
 struct Request {
@@ -27,6 +29,7 @@ impl Control {
         Ok(Self {
             socket: ListeningSocket::bind("robin-comp.sock")?,
             peers: Vec::new(),
+            effects: None,
         })
     }
 
@@ -45,7 +48,7 @@ impl Control {
         }
         self.peers.retain_mut(|peer| {
             Instant::now() < peer.deadline
-                && match peer.advance(desktop) {
+                && match peer.advance(desktop, &mut self.effects) {
                     Ok(pending) => pending,
                     Err(err) => err.kind() == io::ErrorKind::WouldBlock,
                 }
@@ -55,7 +58,11 @@ impl Control {
 }
 
 impl Request {
-    fn advance(&mut self, desktop: &Desktop<WlSurface>) -> io::Result<bool> {
+    fn advance(
+        &mut self,
+        desktop: &Desktop<WlSurface>,
+        effects: &mut Option<Effects>,
+    ) -> io::Result<bool> {
         if !self.sending {
             let mut chunk = [0; 512];
             let n = self.stream.read(&mut chunk)?;
@@ -84,7 +91,19 @@ impl Request {
                         .collect(),
                 )
             } else {
-                json!({"error":"unsupported command"})
+                match request["command"].as_str() {
+                    Some("set-theme") => {
+                        match serde_json::from_value::<Effects>(request["effects"].clone()) {
+                            Ok(e) if e.valid() => {
+                                *effects = Some(e);
+                                json!({"ok":true})
+                            }
+                            _ => json!({"error":"invalid effects"}),
+                        }
+                    }
+                    Some("get-theme") => json!({"effects":effects}),
+                    _ => json!({"error":"unsupported command"}),
+                }
             };
             self.data = serde_json::to_vec(&reply)?;
             self.data.push(b'\n');

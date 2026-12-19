@@ -31,6 +31,9 @@ pub struct Peer(CompositorClientState);
 impl ClientData for Peer {}
 
 pub struct Server {
+    handle: Handle,
+    data_device: DataDeviceState,
+    pub layers: smithay::wayland::shell::wlr_layer::WlrLayerShellState,
     compositor: CompositorState,
     shm: ShmState,
     shell: XdgShellState,
@@ -62,6 +65,9 @@ impl Server {
         );
         output.create_global::<Self>(handle);
         let mut server = Self {
+            handle: handle.clone(),
+            data_device: DataDeviceState::new::<Self>(handle),
+            layers: smithay::wayland::shell::wlr_layer::WlrLayerShellState::new::<Self>(handle),
             compositor: CompositorState::new::<Self>(handle),
             shm: ShmState::new::<Self>(handle, []),
             shell: XdgShellState::new::<Self>(handle),
@@ -86,6 +92,7 @@ impl Server {
         self.output
             .change_current_state(Some(mode), None, None, Some((0, 0).into()));
         self.output.set_preferred(mode);
+        smithay::desktop::layer_map_for_output(&self.output).arrange();
         self.desktop
             .resize_output(Size::new(w as u32, h as u32).unwrap());
     }
@@ -128,6 +135,9 @@ impl CompositorHandler for Server {
 
     fn commit(&mut self, surface: &WlSurface) {
         on_commit_buffer_handler::<Self>(surface);
+        if self.layer_commit(surface) {
+            return;
+        }
         let Some(top) = self
             .shell
             .toplevel_surfaces()
@@ -208,7 +218,9 @@ impl SeatHandler for Server {
     fn seat_state(&mut self) -> &mut SeatState<Self> {
         &mut self.seats
     }
-    fn focus_changed(&mut self, _: &Seat<Self>, _: Option<&WlSurface>) {}
+    fn focus_changed(&mut self, seat: &Seat<Self>, surface: Option<&WlSurface>) {
+        set_data_device_focus(&self.handle, seat, surface.and_then(Resource::client));
+    }
     fn cursor_image(&mut self, _: &Seat<Self>, _: CursorImageStatus) {}
 }
 delegate_compositor!(Server);
@@ -216,3 +228,27 @@ delegate_shm!(Server);
 delegate_seat!(Server);
 delegate_output!(Server);
 delegate_xdg_shell!(Server);
+
+use smithay::reexports::wayland_server::{DisplayHandle as Handle, Resource};
+use smithay::wayland::selection::{
+    SelectionHandler,
+    data_device::{
+        ClientDndGrabHandler, DataDeviceHandler, DataDeviceState, ServerDndGrabHandler,
+        set_data_device_focus,
+    },
+};
+impl SelectionHandler for Server {
+    type SelectionUserData = ();
+}
+impl DataDeviceHandler for Server {
+    fn data_device_state(&self) -> &DataDeviceState {
+        &self.data_device
+    }
+}
+impl ClientDndGrabHandler for Server {}
+impl ServerDndGrabHandler for Server {
+    fn send(&mut self, _: String, fd: std::os::fd::OwnedFd, _: Seat<Self>) {
+        drop(fd);
+    }
+}
+smithay::delegate_data_device!(Server);

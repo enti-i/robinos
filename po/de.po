@@ -1,0 +1,21 @@
+# SPDX-FileCopyrightText: 2026 ro.bin contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+msgid ""
+msgstr ""
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "Start"
+msgstr "Start"
+
+msgid "Applications"
+msgstr "Anwendungen"
+
+msgid "Search applications"
+msgstr "Anwendungen suchen"
+
+msgid "Online"
+msgstr "Online"
+
+msgid "Offline"
+msgstr "Offline"

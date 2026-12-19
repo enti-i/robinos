@@ -37,7 +37,7 @@ impl Rect {
         }
     }
 
-    fn contains(self, x: u32, y: u32) -> bool {
+    pub fn contains(self, x: u32, y: u32) -> bool {
         (self.x..self.x + self.size.width.get()).contains(&x)
             && (self.y..self.y + self.size.height.get()).contains(&y)
     }

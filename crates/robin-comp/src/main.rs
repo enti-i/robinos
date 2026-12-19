@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 ro.bin contributors
 // SPDX-License-Identifier: GPL-3.0-or-later
 mod ipc;
+mod layers;
 mod server;
 
 use server::{Peer, Server};
@@ -95,7 +96,7 @@ fn main() -> Result<()> {
 
 impl Server {
     fn frames(&self, time: u32) {
-        for (root, _) in self.desktop.surfaces() {
+        for (root, _) in &self.scene() {
             with_surface_tree_downward(
                 root,
                 (),
@@ -138,8 +139,9 @@ impl Server {
                     );
                 }
                 let target = self
-                    .desktop
-                    .surface_at(location.x as u32, location.y as u32)
+                    .scene()
+                    .iter()
+                    .find(|(_, r)| r.contains(location.x as u32, location.y as u32))
                     .map(|(id, r)| (id.clone(), (r.x as f64, r.y as f64).into()));
                 pointer.motion(
                     self,
@@ -162,6 +164,10 @@ impl Server {
                     return;
                 }
                 if event.state() == ButtonState::Pressed
+                    && self
+                        .desktop
+                        .surface_at(p.x as u32, p.y as u32)
+                        .is_some_and(|(id, _)| Some(id) == pointer.current_focus().as_ref())
                     && self.desktop.focus_at(p.x as u32, p.y as u32).is_some()
                 {
                     self.sync_focus();
@@ -200,7 +206,7 @@ impl Server {
         {
             let (renderer, mut target) = graphics.bind()?;
             let mut elements: Vec<WaylandSurfaceRenderElement<GlesRenderer>> = Vec::new();
-            for (surface, rect) in self.desktop.surfaces().iter().rev() {
+            for (surface, rect) in &self.scene() {
                 elements.extend(render_elements_from_surface_tree::<
                     _,
                     WaylandSurfaceRenderElement<GlesRenderer>,

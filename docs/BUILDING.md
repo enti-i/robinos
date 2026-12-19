@@ -37,3 +37,22 @@ With X11 and EGL, run both backends using the following command.
 ```bash
 cargo test --locked --test session -- --include-ignored
 ```
+
+## M2 · GTK4
+
+Installiere die Entwicklungsdateien für GTK4 und gtk4-layer-shell, Xvfb, xauth sowie Pillow und jsonschema für Python ab 3.11.
+Baue alle Programme mit `cargo build --workspace --locked`. Nach `make dev-run` den ausgegebenen Socket im zweiten Terminal verwenden.
+Ein Klick auf die linke Schaltfläche öffnet die Suche. Eingabe startet den ersten Treffer, Escape schließt das Fenster.
+
+Install GTK4 and gtk4-layer-shell development packages, Xvfb, xauth, Pillow and jsonschema for Python 3.11 or later.
+Build with `cargo build --workspace --locked`. Run `make dev-run` and use the printed socket in another terminal.
+Click the panel button to search. Enter launches the first match and Escape closes the overlay.
+
+```bash
+# Example when the compositor printed wayland-1
+export WAYLAND_DISPLAY=wayland-1 GDK_BACKEND=wayland GSK_RENDERER=cairo
+target/debug/robin-panel min
+```
+
+`make screenshots` prüft alle Editionen in Xvfb. Die sechs Aufnahmen liegen in `target/screens`.
+`make screenshots` tests all editions under Xvfb and writes six captures to `target/screens`.
