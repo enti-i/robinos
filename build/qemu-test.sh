@@ -141,7 +141,7 @@ boot_mode() {
     if [ "$ok" -ne 1 ]; then
         printf 'qemu-test.sh: %s boot did not print ROBIN-BOOT-OK %s within %ss\n' \
             "$mode" "$EDITION" "$TIMEOUT" >&2
-        tail -n 20 "$serial" >&2 || true
+        tail -n 150 "$serial" >&2 || true
         return 1
     fi
     printf '==> %s boot printed ROBIN-BOOT-OK %s\n' "$mode" "$EDITION"
