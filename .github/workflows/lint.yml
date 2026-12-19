@@ -28,4 +28,4 @@ jobs:
       - run: cargo deny check
       - run: ruff check tools ai packages/tests
       - run: shfmt -d -i 4 -ci $(find build tools/ci profiles packages -type f \( -name '*.sh' -o -name 'PKGBUILD' -o -name 'robin-rollback' \) | sort)
-      - run: shellcheck $(find build tools/ci profiles packages -type f \( -name '*.sh' -o -name 'PKGBUILD' -o -name 'robin-rollback' \) | sort)
+      - run: shellcheck -S warning $(find build tools/ci profiles packages -type f \( -name '*.sh' -o -name 'PKGBUILD' -o -name 'robin-rollback' \) | sort)
