@@ -289,3 +289,6 @@ msgstr "Lautstärke"
 
 msgid "Brightness"
 msgstr "Helligkeit"
+
+msgid "Invalid reply from AI service"
+msgstr "Ungültige Antwort vom KI-Dienst"
