@@ -80,3 +80,19 @@ Use a test machine since this command can take over the screen.
 | Super + Page Up / Page Down | Arbeitsfläche wechseln / Switch workspace |
 | Alt + Tab | Fokus wechseln / Cycle focus |
 | Alt + Ziehen / Drag | Fenster verschieben oder am Rand einrasten / Move or snap to edge |
+
+## M4 · Symbole und Marke / Icons and brand
+
+Für die Python-Tests werden `pytest` (getestet mit 9.2) und Python 3.11 oder neuer benötigt; sonst sind keine Fremdbibliotheken nötig.
+`make icons` erzeugt die Themes `robin-min`, `robin-win`, `robin-gin` und `robin-base` in `target/icons`.
+`make branding` erzeugt Logos, Wallpaper, Plymouth- und GRUB-Themes sowie die `os-release`-Texte in `target/branding`.
+Für GRUB-Schriften optional `make branding FONT=/pfad/Inter-Regular.ttf`; das verlangt `grub-mkfont` aus dem Paket `grub`.
+Die Tests prüfen SVG-Gültigkeit, Determinismus, Kontraste, Größenlimits, PNG-Strukturen und den GRUB-Schriftnamen.
+Details stehen in [ICONS.md](ICONS.md).
+
+The Python tests need `pytest` (tested with 9.2) and Python 3.11 or newer; no other third-party modules are required.
+`make icons` writes the themes `robin-min`, `robin-win`, `robin-gin` and `robin-base` to `target/icons`.
+`make branding` writes logos, wallpapers, Plymouth and GRUB themes and the `os-release` texts to `target/branding`.
+For GRUB fonts, optionally run `make branding FONT=/path/Inter-Regular.ttf`; this needs `grub-mkfont` from the `grub` package.
+The tests cover SVG validity, determinism, contrast, size limits, PNG structure and the GRUB font name.
+See [ICONS.md](ICONS.md) for details.
