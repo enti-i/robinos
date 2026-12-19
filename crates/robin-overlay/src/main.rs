@@ -5,7 +5,7 @@ use gtk::glib;
 use gtk::glib::variant::ToVariant;
 use gtk::prelude::*;
 use layer::{Edge, KeyboardMode, Layer, LayerShell};
-use robin_overlay::{context, done_status, prompt};
+use robin_overlay::{Pending, context, prompt};
 use robin_ui_kit::{Layout, Result, apply_icons, config, gtk, icon, layer, run, tr};
 use std::{
     cell::RefCell,
@@ -141,7 +141,7 @@ fn main() -> Result<()> {
     }
 
     let buffer: Rc<RefCell<String>> = Rc::new(RefCell::new(String::new()));
-    let pending: Rc<RefCell<Option<String>>> = Rc::new(RefCell::new(None));
+    let pending: Rc<RefCell<Pending>> = Rc::new(RefCell::new(Pending::default()));
 
     let send: Rc<dyn Fn()> = {
         let entry = entry.clone();
@@ -161,6 +161,7 @@ fn main() -> Result<()> {
                 status.set_label(&tr("AI service not available"));
                 return;
             };
+            pending.borrow_mut().clear();
             buffer.borrow_mut().clear();
             answer.set_label("");
             while let Some(child) = actions.first_child() {
@@ -176,9 +177,16 @@ fn main() -> Result<()> {
                 None::<&gio::Cancellable>,
             ) {
                 Ok(reply) => {
-                    *pending.borrow_mut() = Some(reply.get::<String>().unwrap_or_default());
-                    entry.set_text("");
-                    status.set_label(&tr("Thinking"));
+                    // Ask returns the signature (s): read the tuple child, never the whole variant.
+                    let id = reply.get::<(String,)>().map(|(id,)| id).unwrap_or_else(|| {
+                        reply.child_value(0).get::<String>().unwrap_or_default()
+                    });
+                    if pending.borrow_mut().start(&id) {
+                        entry.set_text("");
+                        status.set_label(&tr("Thinking"));
+                    } else {
+                        status.set_label(&tr("Invalid reply from AI service"));
+                    }
                 }
                 Err(error) => {
                     status.set_label(&format!("{}: {error}", tr("AI service not available")))
@@ -201,16 +209,15 @@ fn main() -> Result<()> {
         while let Ok(event) = rx.try_recv() {
             match event {
                 Event::Token(id, token) => {
-                    if pending_c.borrow().as_deref() == Some(id.as_str()) {
+                    if let Some(chunk) = pending_c.borrow_mut().token(&id, &token) {
                         let mut text = buffer_c.borrow_mut();
-                        text.push_str(&token);
+                        text.push_str(&chunk);
                         answer_c.set_label(&text);
                     }
                 }
                 Event::Done(id, outcome) => {
-                    if pending_c.borrow().as_deref() == Some(id.as_str()) {
-                        pending_c.borrow_mut().take();
-                        status_c.set_label(&tr(done_status(&outcome)));
+                    if let Some(label) = pending_c.borrow_mut().done(&id, &outcome) {
+                        status_c.set_label(&tr(label));
                     }
                 }
                 Event::Proposed(_request, action_id, tool, summary, arguments) => {
