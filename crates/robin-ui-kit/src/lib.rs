@@ -7,6 +7,8 @@ use layer::LayerShell;
 use serde::Deserialize;
 use std::{env, fs, path::PathBuf};
 
+pub mod icons;
+
 pub type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 
 #[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]
