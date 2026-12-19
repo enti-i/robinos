@@ -10,6 +10,19 @@ FROM archlinux:latest
 RUN pacman -Syu --noconfirm --needed \
         archiso \
         grub \
+        curl \
+        cmake \
+        ninja \
+        extra-cmake-modules \
+        libglvnd \
+        kcoreaddons \
+        kpmcore \
+        libpwquality \
+        qt6-declarative \
+        qt6-svg \
+        qt6-tools \
+        qt6-translations \
+        yaml-cpp \
         base-devel \
         rsync \
         gettext \

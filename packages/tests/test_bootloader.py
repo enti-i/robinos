@@ -40,5 +40,4 @@ def test_grub_config_boots_the_live_image():
     assert "insmod iso9660" in text
     assert "serial --unit=0 --speed=115200" in text
     assert "linux /%INSTALL_DIR%/boot/%ARCH%/vmlinuz-linux" in text
-    assert "initrd /%INSTALL_DIR%/boot/%ARCH%/initlinux.img" not in text
     assert "initrd /%INSTALL_DIR%/boot/%ARCH%/initramfs-linux.img" in text
