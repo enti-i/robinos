@@ -13,3 +13,5 @@ Run `make dev-run` for Winit, `cargo run --locked -p robin-comp -- --backend hea
 Run `make screenshots` for the M2 GTK4 layer shell checks in Xvfb.
 
 Run `make check-software-rejection` and `ROBIN_TEST_BLUR=1 make screenshots` for CI graphics checks. Reserve `make gpu-test` for a display with a hardware EGL device.
+
+Run `make icons` and `make branding` to generate icons and brand assets, `python3 -m pytest tools/icons -q` and `python3 -m pytest tools/branding -q` for their checks (pytest 9), and `make branding FONT=/path/font.ttf` for GRUB fonts when `grub-mkfont` exists.
