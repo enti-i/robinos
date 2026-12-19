@@ -60,6 +60,12 @@ impl<Id: Eq> Desktop<Id> {
         &self.stack
     }
 
+    pub fn cycle(&mut self) {
+        if self.stack.len() > 1 {
+            self.stack.rotate_left(1);
+        }
+    }
+
     pub fn focused(&self) -> Option<&Id> {
         self.stack.last().map(|(id, _)| id)
     }

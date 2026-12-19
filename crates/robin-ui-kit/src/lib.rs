@@ -132,13 +132,14 @@ impl Theme {
         "#
         ))
     }
-    pub fn publish(&self) -> Result<()> {
+    pub fn publish(&self, edition: &str) -> Result<()> {
         use serde_json::{Value, json};
         use std::{io::Write, os::unix::net::UnixStream, time::Duration};
         let path = PathBuf::from(env::var("XDG_RUNTIME_DIR")?).join("robin-comp.sock");
         let mut connection = UnixStream::connect(path)?;
         connection.set_read_timeout(Some(Duration::from_secs(2)))?;
         let effects = robin_ipc::Effects {
+            squircle: self.shape == "squircle",
             radius: self.radius,
             shadow: self.shadow,
             blur_radius: self.blur_radius,
@@ -147,7 +148,7 @@ impl Theme {
         writeln!(
             connection,
             "{}",
-            json!({"command":"set-theme","effects":effects})
+            json!({"command":"set-theme","edition":edition,"effects":effects})
         )?;
         let response: Value = serde_json::from_reader(connection)?;
         if response["ok"] != true {

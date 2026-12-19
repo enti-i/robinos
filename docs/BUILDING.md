@@ -56,3 +56,27 @@ target/debug/robin-panel min
 
 `make screenshots` prüft alle Editionen in Xvfb. Die sechs Aufnahmen liegen in `target/screens`.
 `make screenshots` tests all editions under Xvfb and writes six captures to `target/screens`.
+
+## M3 · DRM und GPU / DRM and GPU
+
+Zusätzlich nötig sind die Entwicklungsdateien für libseat, libinput, GBM, libudev und libdrm.
+`make gpu-test` erfordert einen vorhandenen Grafikserver mit Hardware-EGL.
+`ROBIN_REQUIRE_GPU=1` lehnt bekannte Software-Renderer und nicht nachweisbare Geräte ab.
+Auf einer freien lokalen TTY mit aktivem Sitz, angeschlossenem Monitor und privatem Laufzeitverzeichnis startet
+`ROBIN_REQUIRE_GPU=1 target/debug/robin-comp --backend drm` den ersten geeigneten Ausgang.
+Der DRM-Test kann den Bildschirm übernehmen. Führe ihn auf einer Testmaschine aus.
+
+Install development packages for libseat, libinput, GBM, libudev and libdrm.
+`make gpu-test` requires a running display server with hardware EGL.
+`ROBIN_REQUIRE_GPU=1` rejects known software renderers and unverified devices.
+From a dedicated TTY with an active seat, private runtime directory and attached monitor, use
+`ROBIN_REQUIRE_GPU=1 target/debug/robin-comp --backend drm` for direct scanout.
+Use a test machine since this command can take over the screen.
+
+| Taste / Key | Funktion / Action |
+| --- | --- |
+| Super | Suche umschalten / Toggle search |
+| Super + ← / → / ↑ | Links, rechts oder maximiert / Left, right or full |
+| Super + Page Up / Page Down | Arbeitsfläche wechseln / Switch workspace |
+| Alt + Tab | Fokus wechseln / Cycle focus |
+| Alt + Ziehen / Drag | Fenster verschieben oder am Rand einrasten / Move or snap to edge |

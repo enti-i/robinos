@@ -20,6 +20,7 @@ use wayland_protocols::xdg::shell::client::{xdg_surface, xdg_toplevel, xdg_wm_ba
 
 #[derive(Default)]
 struct Client {
+    locked: bool,
     configured: [bool; 2],
     active: [bool; 2],
     frames: [bool; 2],
@@ -173,6 +174,28 @@ fn run(backend: &str) {
             {"x":80,"y":80,"width":250,"height":160,"focused":true}
         ])
     );
+    let manager: ext_session_lock_manager_v1::ExtSessionLockManagerV1 =
+        globals.bind(q, 1..=1, ()).unwrap();
+    let lock = manager.lock(q, ());
+    while !state.locked {
+        queue.blocking_dispatch(&mut state).unwrap();
+    }
+    assert_eq!(layout(dir.path()), json!({"error":"locked"}));
+    state.frames[0] = false;
+    roles[0].2.frame(q, 0);
+    roles[0].2.commit();
+    for _ in 0..3 {
+        queue.roundtrip(&mut state).unwrap();
+    }
+    assert!(
+        !state.frames[0],
+        "hidden surface received a frame while locked"
+    );
+    lock.unlock_and_destroy();
+    while !state.frames[0] {
+        queue.blocking_dispatch(&mut state).unwrap();
+    }
+    assert_eq!(layout(dir.path()).as_array().unwrap().len(), 2);
     let (top, xdg, surface) = roles.pop().unwrap();
     top.destroy();
     xdg.destroy();
@@ -197,4 +220,22 @@ fn headless_two_surfaces() {
 #[ignore = "requires an X display with EGL"]
 fn nested_two_surfaces() {
     run("winit");
+}
+
+use wayland_protocols::ext::session_lock::v1::client::{
+    ext_session_lock_manager_v1, ext_session_lock_v1,
+};
+delegate_noop!(Client: ignore ext_session_lock_manager_v1::ExtSessionLockManagerV1);
+impl Dispatch<ext_session_lock_v1::ExtSessionLockV1, ()> for Client {
+    fn event(
+        state: &mut Self,
+        _: &ext_session_lock_v1::ExtSessionLockV1,
+        event: ext_session_lock_v1::Event,
+        _: &(),
+        _: &Connection,
+        _: &QueueHandle<Self>,
+    ) {
+        assert!(matches!(event, ext_session_lock_v1::Event::Locked));
+        state.locked = true;
+    }
 }
