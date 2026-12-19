@@ -1,0 +1,33 @@
+# SPDX-FileCopyrightText: 2026 ro.bin contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+font = "Inter"
+mono = "JetBrains Mono"
+radius = 8
+shape = "squircle"
+spacing = 10
+blur_radius = 14
+blur_passes = 2
+shadow = 18
+panel_height = 52
+dock_size = 44
+dock_zoom = 1.0
+duration_ms = 150
+curve = [0.2, 0.0, 0.1, 1.0]
+
+[dark]
+surface = "#182542"
+text = "#f7f9ff"
+accent = "#8fbaff"
+on_accent = "#101d2c"
+
+[light]
+surface = "#ecf2ff"
+text = "#142137"
+accent = "#182542"
+on_accent = "#ffffff"
+
+[contrast]
+surface = "#000000"
+text = "#ffffff"
+accent = "#ffff00"
+on_accent = "#000000"

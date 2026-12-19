@@ -9,3 +9,5 @@
 - Use original designs only. Include SPDX copyright and license metadata, GPL-3.0-or-later for code and CC-BY-SA-4.0 for original artwork. Preserve font licenses. Never commit secrets. Document live credentials and remove them during installation.
 
 Run `make dev-run` for Winit, `cargo run --locked -p robin-comp -- --backend headless` for a virtual output and `cargo test --locked --test session -- --include-ignored` on X11 with EGL.
+
+Run `make screenshots` for the M2 GTK4 layer shell checks in Xvfb.
