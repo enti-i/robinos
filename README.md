@@ -12,10 +12,11 @@ ro.bin ist eine geplante Arch-basierte Linux-Distribution für x86_64.
 Drei Desktops sollen denselben Wayland-Compositor nutzen. Je nach Edition
 ändern sich die Anordnung der Bedienelemente, die Gesten und die Tastenkürzel.
 
-**Stand M4** · Der Rust-Kern verwaltet Fensterpositionen, Stapelreihenfolge und Fokus.
-GTK4-Panels für drei Editionen und eine Anwendungssuche laufen in einer Winit-Sitzung.
-Icon-Themes, Logos, Wallpaper und Startdesigns werden aus eigenen Generatoren gebaut.
-Es gibt noch kein installierbares ISO und keine vollständige Desktop-Sitzung.
+**Stand M9 (v0.1.0 vorbereitet)** · Der Rust-Kern verwaltet Fensterpositionen, Fokus und Eingabe.
+`robin-session` startet Compositor und Apps je Edition: Panel, Dock, Schnelleinstellungen, Benachrichtigungen, Dateien, Einstellungen, Sperre, Anmeldung und Overlay.
+Skripte bauen eine Arch-Live-ISO mit Calamares-Installation, Btrfs-Snapshots und Rollback.
+Ein lokaler KI-Dienst (`robin-ai`) nutzt Ollama, nur auf Wunsch und ohne Cloud.
+Es gibt noch kein veröffentlichtes ISO: ISO-Bau, Installation und KI-Lauf sind ungeprüft; offene Punkte stehen in [STATUS](docs/STATUS.md).
 
 | Edition | Bedienung | Geplantes Layout |
 | --- | --- | --- |
@@ -32,10 +33,11 @@ ro.bin is a planned Arch-based Linux distribution for x86_64.
 Three desktops will share a Wayland compositor. Each edition will define
 its own layout, gestures and keyboard shortcuts.
 
-**M4** · The Rust core handles window placement, stacking and focus.
-GTK4 panels for three editions and an application search run in a Winit session.
-Icon themes, logos, wallpapers and boot designs come from our own generators.
-There is no installable ISO or complete desktop session yet.
+**M9 (v0.1.0 prepared)** · The Rust core handles window placement, focus and input.
+`robin-session` starts the compositor and per-edition apps: panel, dock, quick settings, notifications, files, settings, lock, greeter and overlay.
+Scripts build an Arch live ISO with Calamares installation, Btrfs snapshots and rollback.
+A local AI service (`robin-ai`) uses Ollama, on request only and without a cloud.
+No ISO is published yet: ISO build, installation and AI runs are unverified; open items are in [STATUS](docs/STATUS.md).
 
 | Edition | Input | Planned layout |
 | --- | --- | --- |
@@ -60,7 +62,7 @@ make lint
 make test
 ```
 
-[Entwicklung / Development](docs/BUILDING.md) · [Architektur / Architecture](docs/ARCHITECTURE.md) · [Symbole / Icons](docs/ICONS.md) · [Mitmachen / Contributing](CONTRIBUTING.md) · [Sicherheit / Security](SECURITY.md)
+[Entwicklung / Development](docs/BUILDING.md) · [Architektur / Architecture](docs/ARCHITECTURE.md) · [ISO](docs/ISO.md) · [Installation](docs/INSTALL.md) · [KI / AI](docs/AI.md) · [Symbole / Icons](docs/ICONS.md) · [Rechtliches / Legal](docs/LEGAL.md) · [Mitmachen / Contributing](CONTRIBUTING.md) · [Sicherheit / Security](SECURITY.md)
 
 Code & Dokumentation / Code & documentation · [GPL-3.0-or-later](LICENSES/GPL-3.0-or-later.txt)
 

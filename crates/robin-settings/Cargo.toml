@@ -1,0 +1,13 @@
+# SPDX-FileCopyrightText: 2026 ro.bin contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+[package]
+name = "robin-settings"
+version = "0.1.0"
+edition = "2024"
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+robin-osd = { version = "0.1.0", path = "../robin-osd" }
+robin-quick = { version = "0.1.0", path = "../robin-quick" }
+robin-ui-kit = { version = "0.1.0", path = "../robin-ui-kit" }

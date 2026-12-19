@@ -15,3 +15,7 @@ Run `make screenshots` for the M2 GTK4 layer shell checks in Xvfb.
 Run `make check-software-rejection` and `ROBIN_TEST_BLUR=1 make screenshots` for CI graphics checks. Reserve `make gpu-test` for a display with a hardware EGL device.
 
 Run `make icons` and `make branding` to generate icons and brand assets, `python3 -m pytest tools/icons -q` and `python3 -m pytest tools/branding -q` for their checks (pytest 9), and `make branding FONT=/path/font.ttf` for GRUB fonts when `grub-mkfont` exists.
+
+M5–M9: `make session-check` starts each edition under Xvfb and dbus, `python3 -m pytest tools/tone -q`, `python3 -m pytest ai/robin-ai/tests -q`, `python3 -m pytest packages/tests -q` run the Python suites (one directory per pytest call, never combined).
+Run `tools/ci/test.py` for links, translations, repo URLs, SVG provenance and SBOM checks, `make sbom` for the CycloneDX SBOM, `/tmp/bin/cargo-deny check` (cargo-deny 0.18.4 or later; 0.22.3 in CI) for dependency licences and advisories, `shellcheck` with `.shellcheckrc`, `shfmt -d -i 4 -ci` on shell files, `ruff check tools ai packages/tests` (config in `ruff.toml`), and `/usr/bin/msgfmt --check -o /dev/null po/de.po` if gettext is installed.
+`cargo fmt --check` covers rustfmt 1.11 formatting; `build/build.sh` and `build/Dockerfile` build ISOs on Arch or in a privileged container; `docs/ISO.md`, `docs/INSTALL.md` and `docs/AI.md` describe the runtime flow.

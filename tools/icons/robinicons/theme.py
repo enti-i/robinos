@@ -37,7 +37,7 @@ def index_theme(style: Style) -> str:
         f"Name={style.theme}",
         f"Comment=ro.bin original icons, theme {style.theme}",
         "Inherits=robin-base,hicolor",
-        f"Example=robin-files",
+        "Example=robin-files",
         f"Directories={directories}",
     ]
     for kind in KINDS:

@@ -1,0 +1,39 @@
+# SPDX-FileCopyrightText: 2026 ro.bin contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Built from the repository checkout; packages/robin-branding is part of the tree.
+pkgname=robin-branding
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="ro.bin brand assets: logos, wallpapers, Plymouth and GRUB themes"
+arch=('x86_64')
+url="https://github.com/enti-i/robinos"
+license=('CC-BY-SA-4.0')
+depends=('plymouth' 'grub')
+makedepends=('python')
+source=()
+sha256sums=()
+
+_root="$startdir/../.."
+
+build() {
+    cd "$_root" || return 1
+    PYTHONPATH=tools/branding python3 -m robinbranding build --edition all --out target/pkg-branding
+}
+
+package() {
+    cd "$_root" || return 1
+    local edition
+    install -d "$pkgdir/usr/share/robin/branding"
+    cp -a target/pkg-branding/min/usr/share/robin/branding/logos "$pkgdir/usr/share/robin/branding/logos"
+    install -d "$pkgdir/usr/share/backgrounds/robin"
+    install -d "$pkgdir/usr/share/plymouth/themes"
+    install -d "$pkgdir/boot/grub/themes"
+    for edition in min win gin; do
+        install -m644 "target/pkg-branding/$edition/usr/share/backgrounds/robin/wallpaper-$edition.png" \
+            "$pkgdir/usr/share/backgrounds/robin/wallpaper-$edition.png"
+        cp -a "target/pkg-branding/$edition/usr/share/plymouth/themes/robin-$edition" \
+            "$pkgdir/usr/share/plymouth/themes/robin-$edition"
+        cp -a "target/pkg-branding/$edition/boot/grub/themes/robin-$edition" \
+            "$pkgdir/boot/grub/themes/robin-$edition"
+    done
+}

@@ -1,0 +1,12 @@
+# SPDX-FileCopyrightText: 2026 ro.bin contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+[Desktop Entry]
+Type=Application
+Name=Install ro.bin
+Name[de]=ro.bin installieren
+Comment=Install ro.bin on this computer
+Comment[de]=ro.bin auf diesem Rechner installieren
+Exec=pkexec calamares
+Icon=robin-installer
+Terminal=false
+Categories=System;

@@ -1,4 +1,4 @@
 # SPDX-FileCopyrightText: 2026 ro.bin contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 layout = "bottom"
-components = ["robin-panel"]
+components = ["robin-notify", "robin-panel"]

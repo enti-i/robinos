@@ -4,6 +4,39 @@
 
 use std::num::NonZeroU32;
 
+/// Command line options for the compositor binary.
+#[derive(Debug, Default, PartialEq, Eq)]
+pub struct Options {
+    pub backend: Option<String>,
+    pub client: Option<String>,
+}
+
+/// Parses `--backend <name>` and `--client <program>` in any order.
+pub fn parse_args<I: IntoIterator<Item = String>>(args: I) -> Result<Options, String> {
+    let mut options = Options::default();
+    let mut iter = args.into_iter();
+    while let Some(arg) = iter.next() {
+        match arg.as_str() {
+            "--backend" => {
+                let value = iter.next().ok_or("--backend needs a value")?;
+                if !matches!(value.as_str(), "winit" | "headless" | "drm") {
+                    return Err(format!("unknown backend: {value}"));
+                }
+                options.backend = Some(value);
+            }
+            "--client" => {
+                let value = iter.next().ok_or("--client needs a program")?;
+                if value.is_empty() {
+                    return Err("--client needs a program".into());
+                }
+                options.client = Some(value);
+            }
+            _ => return Err(format!("unexpected argument: {arg}")),
+        }
+    }
+    Ok(options)
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Size {
     pub width: NonZeroU32,
@@ -177,5 +210,18 @@ mod tests {
         );
         assert_eq!(desktop.focus_at(320, 199), None);
         assert_eq!(desktop.focus_at(319, 200), None);
+    }
+
+    #[test]
+    fn arguments_are_parsed_strictly() {
+        let none = parse_args(Vec::new()).unwrap();
+        assert_eq!(none, Options::default());
+        let both = parse_args(["--client", "robin-greeter", "--backend", "drm"].map(String::from))
+            .unwrap();
+        assert_eq!(both.backend.as_deref(), Some("drm"));
+        assert_eq!(both.client.as_deref(), Some("robin-greeter"));
+        assert!(parse_args(["--backend", "vulkan"].map(String::from)).is_err());
+        assert!(parse_args(["--client"].map(String::from)).is_err());
+        assert!(parse_args(["extra"].map(String::from)).is_err());
     }
 }

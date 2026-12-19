@@ -1,0 +1,13 @@
+# SPDX-FileCopyrightText: 2026 ro.bin contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+[Desktop Entry]
+Type=Application
+Name=AI Assistant
+Name[de]=KI-Assistent
+Comment=Ask the local AI assistant
+Comment[de]=Den lokalen KI-Assistenten fragen
+Exec=robin-overlay
+Icon=robin-ai
+Terminal=false
+Categories=Utility;
+StartupNotify=false

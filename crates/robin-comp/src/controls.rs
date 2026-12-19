@@ -123,7 +123,7 @@ impl Zone {
 
 impl Server {
     pub fn action(&mut self, action: Action) {
-        if self.lock.is_some() {
+        if self.lock.is_some() || self.soft_lock {
             return;
         }
         match action {

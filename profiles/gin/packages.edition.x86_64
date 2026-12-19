@@ -1,0 +1,5 @@
+# SPDX-FileCopyrightText: 2026 ro.bin contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Edition package for ro.gin. It pulls in the desktop, branding, AI and
+# installer packages through its dependencies; no other desktop environment.
+robin-edition-gin

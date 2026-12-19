@@ -1,0 +1,13 @@
+# SPDX-FileCopyrightText: 2026 ro.bin contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+[Desktop Entry]
+Type=Application
+Name=Settings
+Name[de]=Einstellungen
+Comment=Change appearance, display, network, sound, snapshots and AI settings
+Comment[de]=Darstellung, Anzeige, Netzwerk, Ton, Snapshots und KI einstellen
+Exec=robin-settings
+Icon=robin-settings
+Terminal=false
+Categories=Settings;System;
+StartupNotify=true

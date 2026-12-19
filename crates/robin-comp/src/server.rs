@@ -41,6 +41,9 @@ pub struct Server {
     pub effects: Option<robin_ipc::Effects>,
     pub lock_manager: smithay::wayland::session_lock::SessionLockManagerState,
     pub lock: Option<crate::lock::Lock>,
+    /// Soft lock requested through IPC: blocks keybindings and desktop focus
+    /// while the lock surface on the overlay layer covers the output.
+    pub soft_lock: bool,
     handle: Handle,
     data_device: DataDeviceState,
     pub layers: smithay::wayland::shell::wlr_layer::WlrLayerShellState,
@@ -87,6 +90,7 @@ impl Server {
             programs: None,
             effects: None,
             lock: None,
+            soft_lock: false,
             lock_manager: smithay::wayland::session_lock::SessionLockManagerState::new::<Self, _>(
                 handle,
                 |_| true,
@@ -133,7 +137,7 @@ impl Server {
     }
 
     pub fn sync_focus(&mut self) {
-        if self.lock.is_some() {
+        if self.lock.is_some() || self.soft_lock {
             return;
         }
         let focus = self.desktop.focused().cloned();

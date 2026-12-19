@@ -1,0 +1,5 @@
+# SPDX-FileCopyrightText: 2026 ro.bin contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+# PAM service used by robin-lock to verify the password of the current user.
+auth include system-auth
+account include system-auth

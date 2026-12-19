@@ -1,0 +1,30 @@
+# SPDX-FileCopyrightText: 2026 ro.bin contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+pkgname=robin-ai
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Local AI service (org.robin.AI) for ro.bin"
+arch=('any')
+url="https://github.com/enti-i/robinos"
+license=('GPL-3.0-or-later')
+depends=('python' 'python-gobject')
+optdepends=('ollama: local model runtime, models are downloaded separately')
+source=()
+sha256sums=()
+
+package() {
+    local root="$startdir/../.."
+    install -d "$pkgdir/usr/lib/robin-ai/robin_ai"
+    install -d "$pkgdir/usr/bin"
+    install -d "$pkgdir/usr/lib/systemd/user"
+    install -d "$pkgdir/usr/lib/systemd/system/ollama.service.d"
+    install -m644 "$root"/ai/robin-ai/robin_ai/*.py "$pkgdir/usr/lib/robin-ai/robin_ai/"
+    cat >"$pkgdir/usr/bin/robin-ai" <<'WRAPPER'
+#!/bin/sh
+PYTHONPATH=/usr/lib/robin-ai exec python3 -m robin_ai "$@"
+WRAPPER
+    chmod 755 "$pkgdir/usr/bin/robin-ai"
+    install -m644 "$startdir/files/robin-ai.service" "$pkgdir/usr/lib/systemd/user/robin-ai.service"
+    install -m644 "$startdir/files/ollama.service.d/10-robin.conf" \
+        "$pkgdir/usr/lib/systemd/system/ollama.service.d/10-robin.conf"
+}

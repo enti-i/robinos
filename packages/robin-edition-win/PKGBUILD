@@ -1,0 +1,48 @@
+# SPDX-FileCopyrightText: 2026 ro.bin contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Edition meta package for ro.win: same binaries, edition config and branding.
+pkgname=robin-edition-win
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="ro.win edition of ro.bin: taskbar, start menu, snap zones and edition branding"
+arch=('x86_64')
+url="https://github.com/enti-i/robinos"
+license=('GPL-3.0-or-later')
+depends=('robin-desktop' 'robin-branding' 'robin-ai' 'robin-base-config' 'robin-calamares-config' 'foot' 'firefox' 'loupe' 'papers')
+provides=('robin-edition')
+conflicts=('robin-edition')
+backup=('etc/os-release' 'etc/issue' 'etc/motd' 'etc/lsb-release' 'etc/greetd/config.toml')
+makedepends=('python')
+source=()
+sha256sums=()
+
+_root="$startdir/../.."
+_edition=win
+
+build() {
+    cd "$_root" || return 1
+    PYTHONPATH=tools/branding python3 -m robinbranding build --edition "$_edition" --out target/pkg-edition
+}
+
+package() {
+    cd "$_root" || return 1
+    local f
+    install -d "$pkgdir/etc/robin"
+    printf '%s\n' "$_edition" >"$pkgdir/etc/robin/edition"
+    for f in os-release issue motd lsb-release; do
+        install -Dm644 "target/pkg-edition/etc/$f" "$pkgdir/etc/$f"
+    done
+    install -Dm644 /dev/stdin "$pkgdir/etc/greetd/config.toml" <<'EOF'
+# SPDX-FileCopyrightText: 2026 ro.bin contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+# greetd configuration for an installed ro.bin system.
+[terminal]
+vt = 1
+
+[default_session]
+command = "/usr/bin/robin-comp --backend drm --client /usr/bin/robin-greeter"
+user = "root"
+EOF
+    install -d "$pkgdir/etc/systemd/system"
+    ln -s /usr/lib/systemd/system/greetd.service "$pkgdir/etc/systemd/system/display-manager.service"
+}

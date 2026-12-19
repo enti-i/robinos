@@ -1,0 +1,13 @@
+# SPDX-FileCopyrightText: 2026 ro.bin contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+[Desktop Entry]
+Type=Application
+Name=Files
+Name[de]=Dateien
+Comment=Browse files and folders
+Comment[de]=Dateien und Ordner durchsuchen
+Exec=robin-files
+Icon=robin-files
+Terminal=false
+Categories=System;FileTools;FileManager;
+StartupNotify=true

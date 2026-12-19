@@ -1,0 +1,14 @@
+# SPDX-FileCopyrightText: 2026 ro.bin contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+[Unit]
+Description=ro.bin live boot smoke test marker
+After=greetd.service
+Wants=greetd.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/lib/robin/boot-smoke.sh
+
+[Install]
+WantedBy=multi-user.target

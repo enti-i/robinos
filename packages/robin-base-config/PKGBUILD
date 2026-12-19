@@ -1,0 +1,32 @@
+# SPDX-FileCopyrightText: 2026 ro.bin contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Base configuration for ro.bin: post-install script, snapshot rollback CLI,
+# PAM service for the lock screen, session target and live installer entry.
+pkgname=robin-base-config
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="ro.bin base configuration: post-install script, snapshot rollback CLI and session units"
+arch=('any')
+url="https://github.com/enti-i/robinos"
+license=('GPL-3.0-or-later')
+depends=('bash' 'snapper' 'systemd' 'grub')
+optdepends=('grub-btrfs: GRUB snapshot submenu' 'snap-pac: pre and post snapshots for package transactions')
+source=()
+sha256sums=()
+
+package() {
+    install -d "$pkgdir/usr/lib/robin" "$pkgdir/usr/bin" "$pkgdir/usr/lib/systemd/user"
+    install -d "$pkgdir/etc/pam.d" "$pkgdir/etc/snapper/config-templates" \
+        "$pkgdir/usr/share/applications"
+
+    install -Dm755 "$startdir/files/postinstall.sh" "$pkgdir/usr/lib/robin/postinstall.sh"
+    install -Dm755 "$startdir/files/robin-rollback" "$pkgdir/usr/bin/robin-rollback"
+    install -Dm644 "$startdir/files/snapper.conf" "$pkgdir/usr/lib/robin/snapper.conf"
+    install -Dm644 "$startdir/files/snapper.conf" \
+        "$pkgdir/etc/snapper/config-templates/robin"
+    install -Dm644 "$startdir/files/robin-lock.pam" "$pkgdir/etc/pam.d/robin-lock"
+    install -Dm644 "$startdir/files/robin-session.target" \
+        "$pkgdir/usr/lib/systemd/user/robin-session.target"
+    install -Dm644 "$startdir/files/robin-installer.desktop" \
+        "$pkgdir/usr/share/applications/robin-installer.desktop"
+}
