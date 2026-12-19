@@ -51,5 +51,4 @@ RUN pacman -Syu --noconfirm --needed \
     && pacman -Scc --noconfirm
 
 WORKDIR /src
-VOLUME ["/src/out"]
 ENTRYPOINT ["/bin/bash", "/src/build/build.sh"]
