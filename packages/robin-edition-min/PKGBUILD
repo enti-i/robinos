@@ -30,7 +30,7 @@ package() {
     install -d "$pkgdir/etc/robin"
     printf '%s\n' "$_edition" >"$pkgdir/etc/robin/edition"
     for f in os-release issue motd lsb-release; do
-        install -Dm644 "target/pkg-edition/etc/$f" "$pkgdir/etc/$f"
+        install -Dm644 "target/pkg-edition/$_edition/etc/$f" "$pkgdir/etc/$f"
     done
     install -Dm644 /dev/stdin "$pkgdir/etc/greetd/config.toml" <<'EOF'
 # SPDX-FileCopyrightText: 2026 ro.bin contributors
