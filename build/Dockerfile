@@ -38,4 +38,4 @@ RUN pacman -Syu --noconfirm --needed \
 
 WORKDIR /src
 VOLUME ["/src/out"]
-ENTRYPOINT ["/src/build/build.sh"]
+ENTRYPOINT ["/bin/bash", "/src/build/build.sh"]
