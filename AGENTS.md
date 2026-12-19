@@ -11,3 +11,5 @@
 Run `make dev-run` for Winit, `cargo run --locked -p robin-comp -- --backend headless` for a virtual output and `cargo test --locked --test session -- --include-ignored` on X11 with EGL.
 
 Run `make screenshots` for the M2 GTK4 layer shell checks in Xvfb.
+
+Run `make check-software-rejection` and `ROBIN_TEST_BLUR=1 make screenshots` for CI graphics checks. Reserve `make gpu-test` for a display with a hardware EGL device.

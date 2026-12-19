@@ -3,7 +3,7 @@
 font = "Inter"
 mono = "JetBrains Mono"
 radius = 8
-shape = "squircle"
+shape = "circle"
 spacing = 10
 blur_radius = 14
 blur_passes = 2

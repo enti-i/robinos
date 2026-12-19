@@ -9,7 +9,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: sudo apt-get update && sudo apt-get install -y libxkbcommon-dev libegl1-mesa-dev libgl1-mesa-dri libegl-mesa0 libgles2 libxkbcommon-x11-0 libxi6 libxrandr2 libxcursor1 libxinerama1 libgtk-4-dev libgtk4-layer-shell-dev python3-pil python3-jsonschema xkb-data xvfb xauth x11-utils libxtst6
+      - run: sudo apt-get update && sudo apt-get install -y libinput-dev libseat-dev libudev-dev libdrm-dev libgbm-dev libxkbcommon-dev libegl1-mesa-dev libgl1-mesa-dri libegl-mesa0 libgles2 libxkbcommon-x11-0 libxi6 libxrandr2 libxcursor1 libxinerama1 libgtk-4-dev libgtk4-layer-shell-dev python3-pil python3-jsonschema xkb-data xvfb xauth x11-utils libxtst6
       - run: cargo fmt --check
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings
       - run: make test
@@ -25,7 +25,8 @@ jobs:
             done
             exit 1
           fi
-      - run: make screenshots
+      - run: ROBIN_TEST_BLUR=1 make screenshots
+      - run: make check-software-rejection
       - uses: actions/upload-artifact@v4
         with:
           name: panel-screenshots

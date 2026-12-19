@@ -18,7 +18,7 @@ fn battery() -> Option<String> {
 fn main() -> Result<()> {
     let (name, edition, theme) = config()?;
     let window = theme.window("robin-panel")?;
-    theme.publish()?;
+    theme.publish(&name)?;
     let height = i32::from(theme.panel_height);
     let gap = i32::from(theme.spacing);
     let pill = edition.layout == Layout::Pill;

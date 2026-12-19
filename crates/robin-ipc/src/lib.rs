@@ -5,6 +5,7 @@ use serde::{Deserialize, Serialize};
 #[derive(Serialize, Deserialize, Debug, Clone, Copy)]
 #[serde(deny_unknown_fields)]
 pub struct Effects {
+    pub squircle: bool,
     pub radius: u8,
     pub shadow: u8,
     pub blur_radius: u8,

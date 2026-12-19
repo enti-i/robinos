@@ -31,12 +31,22 @@ pub struct Peer(CompositorClientState);
 impl ClientData for Peer {}
 
 pub struct Server {
+    pub socket_name: std::ffi::OsString,
+    pub edition: Option<String>,
+    pub controls: crate::controls::Controls,
+    pub snap: Option<(WlSurface, i64, i64)>,
+    pub parked: [Desktop<WlSurface>; 4],
+    pub workspace: usize,
+    pub programs: Option<crate::effects::Programs>,
+    pub effects: Option<robin_ipc::Effects>,
+    pub lock_manager: smithay::wayland::session_lock::SessionLockManagerState,
+    pub lock: Option<crate::lock::Lock>,
     handle: Handle,
     data_device: DataDeviceState,
     pub layers: smithay::wayland::shell::wlr_layer::WlrLayerShellState,
     compositor: CompositorState,
     shm: ShmState,
-    shell: XdgShellState,
+    pub shell: XdgShellState,
     seats: SeatState<Self>,
     pub seat: Seat<Self>,
     pub desktop: Desktop<WlSurface>,
@@ -54,6 +64,7 @@ impl Server {
         let mut seat = seats.new_wl_seat(handle, "robin");
         seat.add_keyboard(Default::default(), 400, 25)?;
         seat.add_pointer();
+        seat.add_touch();
         let output = Output::new(
             "robin-0".into(),
             PhysicalProperties {
@@ -65,6 +76,21 @@ impl Server {
         );
         output.create_global::<Self>(handle);
         let mut server = Self {
+            socket_name: Default::default(),
+            edition: None,
+            controls: Default::default(),
+            snap: None,
+            workspace: 0,
+            parked: std::array::from_fn(|_| {
+                Desktop::new(Size::new(width as u32, height as u32).unwrap())
+            }),
+            programs: None,
+            effects: None,
+            lock: None,
+            lock_manager: smithay::wayland::session_lock::SessionLockManagerState::new::<Self, _>(
+                handle,
+                |_| true,
+            ),
             handle: handle.clone(),
             data_device: DataDeviceState::new::<Self>(handle),
             layers: smithay::wayland::shell::wlr_layer::WlrLayerShellState::new::<Self>(handle),
@@ -92,12 +118,24 @@ impl Server {
         self.output
             .change_current_state(Some(mode), None, None, Some((0, 0).into()));
         self.output.set_preferred(mode);
+        self.configure_lock();
+        if let Some(s) = self.lock.as_ref().and_then(|l| l.surface.as_ref())
+            && s.alive()
+        {
+            s.send_configure();
+        }
         smithay::desktop::layer_map_for_output(&self.output).arrange();
+        for desk in &mut self.parked {
+            desk.resize_output(Size::new(w as u32, h as u32).unwrap());
+        }
         self.desktop
             .resize_output(Size::new(w as u32, h as u32).unwrap());
     }
 
     pub fn sync_focus(&mut self) {
+        if self.lock.is_some() {
+            return;
+        }
         let focus = self.desktop.focused().cloned();
         for top in self.shell.toplevel_surfaces() {
             if !top.is_initial_configure_sent() {
@@ -118,6 +156,12 @@ impl Server {
     }
 
     fn remove(&mut self, surface: &WlSurface) {
+        for desk in &mut self.parked {
+            desk.unmap(surface);
+        }
+        if self.snap.as_ref().is_some_and(|(id, _, _)| id == surface) {
+            self.snap = None;
+        }
         if self.desktop.unmap(surface).is_some() {
             self.output.leave(surface);
             self.sync_focus();
@@ -135,6 +179,19 @@ impl CompositorHandler for Server {
 
     fn commit(&mut self, surface: &WlSurface) {
         on_commit_buffer_handler::<Self>(surface);
+        if let Some(lock) = &self.lock
+            && lock
+                .surface
+                .as_ref()
+                .is_some_and(|s| s.wl_surface() == surface)
+        {
+            self.seat.get_keyboard().unwrap().set_focus(
+                self,
+                Some(surface.clone()),
+                SERIAL_COUNTER.next_serial(),
+            );
+            return;
+        }
         if self.layer_commit(surface) {
             return;
         }
@@ -155,12 +212,26 @@ impl CompositorHandler for Server {
             let Some(size) = Size::new(size.w as u32, size.h as u32) else {
                 return;
             };
+            if self
+                .parked
+                .iter_mut()
+                .any(|d| d.resize_surface(surface, size).is_some())
+            {
+                return;
+            }
             if self.desktop.resize_surface(surface, size).is_none() {
                 let offset = 32 + 48 * (self.desktop.surfaces().len() % 8) as i64;
                 self.desktop.map(surface.clone(), size, offset, offset);
                 self.output.enter(surface);
                 self.sync_focus();
             }
+            if self.snap.as_ref().is_some_and(|(id, _, _)| id == surface)
+                && let Some((id, x, y)) = self.snap.take()
+            {
+                self.desktop.move_surface(&id, x, y);
+            }
+        } else if self.parked.iter_mut().any(|d| d.unmap(surface).is_some()) {
+            top.reset_initial_configure_sent();
         } else if self.desktop.unmap(surface).is_some() {
             self.output.leave(surface);
             top.reset_initial_configure_sent();

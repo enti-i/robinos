@@ -14,7 +14,8 @@ use std::{
 pub struct Control {
     socket: ListeningSocket,
     peers: Vec<Request>,
-    effects: Option<Effects>,
+    pub effects: Option<Effects>,
+    pub edition: Option<String>,
 }
 
 struct Request {
@@ -30,10 +31,11 @@ impl Control {
             socket: ListeningSocket::bind("robin-comp.sock")?,
             peers: Vec::new(),
             effects: None,
+            edition: None,
         })
     }
 
-    pub fn poll(&mut self, desktop: &Desktop<WlSurface>) -> io::Result<()> {
+    pub fn poll(&mut self, desktop: &Desktop<WlSurface>, locked: bool) -> io::Result<()> {
         while self.peers.len() < 16 {
             let Some(stream) = self.socket.accept()? else {
                 break;
@@ -48,7 +50,7 @@ impl Control {
         }
         self.peers.retain_mut(|peer| {
             Instant::now() < peer.deadline
-                && match peer.advance(desktop, &mut self.effects) {
+                && match peer.advance(desktop, &mut self.effects, locked, &mut self.edition) {
                     Ok(pending) => pending,
                     Err(err) => err.kind() == io::ErrorKind::WouldBlock,
                 }
@@ -62,6 +64,8 @@ impl Request {
         &mut self,
         desktop: &Desktop<WlSurface>,
         effects: &mut Option<Effects>,
+        locked: bool,
+        edition: &mut Option<String>,
     ) -> io::Result<bool> {
         if !self.sending {
             let mut chunk = [0; 512];
@@ -77,7 +81,9 @@ impl Request {
                 return Ok(true);
             }
             let request = serde_json::from_slice::<Value>(&self.data).unwrap_or_default();
-            let reply = if request["command"] == "list-windows" {
+            let reply = if locked {
+                json!({"error":"locked"})
+            } else if request["command"] == "list-windows" {
                 Value::Array(
                     desktop
                         .surfaces()
@@ -96,6 +102,11 @@ impl Request {
                         match serde_json::from_value::<Effects>(request["effects"].clone()) {
                             Ok(e) if e.valid() => {
                                 *effects = Some(e);
+                                if let Some(name @ ("min" | "win" | "gin")) =
+                                    request["edition"].as_str()
+                                {
+                                    *edition = Some(name.into());
+                                }
                                 json!({"ok":true})
                             }
                             _ => json!({"error":"invalid effects"}),

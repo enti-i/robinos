@@ -53,7 +53,8 @@ impl Server {
         };
         map.arrange();
         layer.layer_surface().send_pending_configure();
-        if layer.can_receive_keyboard_focus()
+        if self.lock.is_none()
+            && layer.can_receive_keyboard_focus()
             && layer.bbox().size.w > 0
             && layer.layer() == Layer::Overlay
         {
@@ -69,6 +70,17 @@ impl Server {
 
     /// The renderer and hit testing both consume front-to-back logical coordinates.
     pub fn scene(&self) -> Vec<(WlSurface, Rect)> {
+        if let Some(lock) = &self.lock {
+            let Some(s) = &lock.surface else {
+                return Vec::new();
+            };
+            if !s.alive() {
+                return Vec::new();
+            }
+            let mode = self.output.current_mode().unwrap();
+            let size = Size::new(mode.size.w as u32, mode.size.h as u32).unwrap();
+            return vec![(s.wl_surface().clone(), Rect { x: 0, y: 0, size })];
+        }
         let map = layer_map_for_output(&self.output);
         let mut scene = Vec::new();
         for level in [Layer::Overlay, Layer::Top, Layer::Bottom, Layer::Background] {

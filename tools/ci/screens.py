@@ -61,12 +61,11 @@ class VirtualInput:
             self.test.XTestFakeButtonEvent(self.display, 1, down, 0)
         self.x.XFlush(self.display)
 
-    def escape(self):
-        code = self.x.XKeysymToKeycode(self.display, 0xff1b)
+    def key(self, symbol):
+        code = self.x.XKeysymToKeycode(self.display, symbol)
         for down in (1, 0):
             self.test.XTestFakeKeyEvent(self.display, code, down, 0)
         self.x.XFlush(self.display)
-        self.x.XCloseDisplay(self.display)
 
 
 def screenshot(name, theme, runtime):
@@ -102,6 +101,7 @@ def screenshot(name, theme, runtime):
                 control.connect(str(Path(runtime, "robin-comp.sock")))
                 control.sendall(b'{"command":"get-theme"}\n')
                 effects = json.load(control.makefile())["effects"]
+                assert effects.pop("squircle") == (theme["shape"] == "squircle")
                 assert effects == {k: theme[k] for k in ("radius","shadow","blur_radius","blur_passes")}
 
             def launcher_ready():
@@ -119,9 +119,14 @@ def screenshot(name, theme, runtime):
             start = list(band.getdata()).index(accent)
             controls.click(start + 16, row)
             until([comp, panel], launcher_ready).save(destination / f"{name}-search.png")
-            controls.escape()
+            controls.key(0xff1b)
             until([comp, panel], lambda: not launcher_ready() and panel_ready())
             until([comp, panel], lambda: str(panel.pid) not in subprocess.check_output(["ps", "-eo", "ppid="], text=True).split())
+            controls.key(0xffeb)  # Super_L
+            until([comp, panel], launcher_ready)
+            controls.key(0xff1b)
+            until([comp, panel], lambda: not launcher_ready() and panel_ready())
+            controls.x.XCloseDisplay(controls.display)
     print(f"ro.{name} layout, effects and launcher OK")
 
 

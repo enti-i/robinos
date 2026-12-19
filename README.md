@@ -44,7 +44,7 @@ Model downloads will be optional after installation.
 
 ## Lokal prüfen / Run checks
 
-Voraussetzungen / Requirements · Git, Bash, GNU Make, Python 3.11+, uv, Rust stable (Cargo, rustfmt, Clippy), libxkbcommon-dev, EGL, libgtk-4-dev, libgtk4-layer-shell-dev
+Voraussetzungen / Requirements · Git, Bash, GNU Make, Python 3.11+, uv, Rust stable (Cargo, rustfmt, Clippy), libxkbcommon-dev, EGL, libgtk-4-dev, libgtk4-layer-shell-dev, libinput-dev, libseat-dev, libdrm-dev, libgbm-dev, libudev-dev
 
 ```bash
 git clone https://github.com/enti-i/robinos.git
