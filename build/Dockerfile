@@ -14,10 +14,26 @@ RUN pacman -Syu --noconfirm --needed \
         gettext \
         git \
         rust \
+        cargo \
         python \
         python-pytest \
         shellcheck \
         sudo \
+        pkgconf \
+        glib2 \
+        cairo \
+        pango \
+        gdk-pixbuf2 \
+        graphene \
+        gtk4 \
+        gtk4-layer-shell \
+        libinput \
+        seatd \
+        systemd-libs \
+        libdrm \
+        mesa \
+        libxkbcommon \
+        wayland \
     && pacman -Scc --noconfirm
 
 WORKDIR /src
