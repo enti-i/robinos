@@ -7,9 +7,9 @@
 vt = 1
 
 [default_session]
-command = "/usr/bin/robin-comp --backend drm --client /usr/bin/robin-greeter"
+command = "/usr/bin/systemd-cat -t robin-greeter /usr/bin/robin-comp --backend drm --client /usr/bin/robin-greeter"
 user = "root"
 
 [initial_session]
-command = "/usr/bin/robin-session @EDITION@"
+command = "/usr/bin/systemd-cat -t robin-session /usr/bin/robin-session @EDITION@"
 user = "live"

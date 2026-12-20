@@ -28,9 +28,16 @@ done
     printf '=== greetd and seatd journal\n'
     journalctl -b -u greetd.service -u seatd.service -n 60 --no-pager || true
     printf '=== robin journal\n'
-    journalctl -b --grep='robin|seat|drm|Wayland|GLES' -n 40 --no-pager || true
+    journalctl -b --grep='robin|seat|drm|Wayland|GLES|libseat' -n 60 --no-pager || true
+    printf '=== seatd unit\n'
+    systemctl status seatd.service --no-pager -l || true
+    systemctl cat seatd.service --no-pager || true
+    ls -l /etc/systemd/system/multi-user.target.wants/ /usr/lib/systemd/system/seatd.service || true
+    printf '=== compositor direct\n'
+    mkdir -p /tmp/robin-diag
+    timeout 5 env XDG_RUNTIME_DIR=/tmp/robin-diag /usr/bin/robin-comp --backend drm 2>&1 | head -20 || true
     printf '=== devices\n'
-    ls -l /dev/dri /run/seatd.sock /run/user/1000 2>&1 || true
+    ls -l /dev/dri /run/seatd.sock "/run/user/$(id -u live)" 2>&1 || true
     printf '=== greetd config\n'
     cat /etc/greetd/config.toml || true
 } >&2 || true
