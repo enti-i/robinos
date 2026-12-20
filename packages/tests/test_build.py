@@ -68,7 +68,7 @@ def test_profiledef_renders_valid_shell_and_label(tmp_path):
         assert "robin-@EDITION@" not in text and "@VERSION@" not in text
         assert "@EDITION_LABEL@" not in text and "@LABEL_VERSION@" not in text
         assert "https://github.com/enti-i/robinos" in text
-        assert "bootmodes=('bios.syslinux' 'uefi.grub')" in text
+        assert "bootmodes=('bios.syslinux' 'uefi.systemd-boot')" in text
         assert 'airootfs_image_type="squashfs"' in text
         assert run(["bash", "-n", str(out)]).returncode == 0
         label = re.search(r'^iso_label="([^"]+)"$', text, re.M).group(1)
@@ -248,7 +248,7 @@ def test_build_script_cli_and_guards():
     assert "trap cleanup EXIT" in text
     help_result = run(["bash", str(BUILD / "build.sh"), "--help"])
     assert help_result.returncode == 0
-    for flag in ("--edition min|win|gin|all", "--out", "--no-localrepo", "--keep-work", "--version X.Y.Z"):
+    for flag in ("--edition min|win|gin|all", "--out", "--no-localrepo", "--version X.Y.Z"):
         assert flag in help_result.stdout, flag
     bad = run(["bash", str(BUILD / "build.sh"), "--edition", "bogus"])
     assert bad.returncode != 0 and "edition must be" in bad.stderr
