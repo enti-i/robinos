@@ -11,7 +11,7 @@ license=('GPL-3.0-or-later')
 depends=('robin-desktop' 'robin-branding' 'robin-ai' 'robin-base-config' 'robin-calamares-config' 'foot' 'firefox' 'loupe' 'papers')
 provides=('robin-edition')
 conflicts=('robin-edition')
-backup=('etc/os-release' 'etc/issue' 'etc/motd' 'etc/lsb-release' 'etc/greetd/config.toml')
+backup=('etc/os-release' 'etc/motd' 'etc/lsb-release')
 makedepends=('python')
 source=()
 sha256sums=()
@@ -27,22 +27,9 @@ build() {
 package() {
     cd "$_root" || return 1
     local f
-    install -d "$pkgdir/etc/robin"
-    printf '%s\n' "$_edition" >"$pkgdir/etc/robin/edition"
-    for f in os-release issue motd lsb-release; do
+    for f in os-release motd lsb-release; do
         install -Dm644 "target/pkg-edition/$_edition/etc/$f" "$pkgdir/etc/$f"
     done
-    install -Dm644 /dev/stdin "$pkgdir/etc/greetd/config.toml" <<'EOF'
-# SPDX-FileCopyrightText: 2026 ro.bin contributors
-# SPDX-License-Identifier: GPL-3.0-or-later
-# greetd configuration for an installed ro.bin system.
-[terminal]
-vt = 1
-
-[default_session]
-command = "/usr/bin/robin-comp --backend drm --client /usr/bin/robin-greeter"
-user = "root"
-EOF
     install -d "$pkgdir/etc/systemd/system"
     ln -s /usr/lib/systemd/system/greetd.service "$pkgdir/etc/systemd/system/display-manager.service"
 }

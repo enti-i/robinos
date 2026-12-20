@@ -44,6 +44,7 @@ vulkan-intel
 vulkan-radeon
 intel-media-driver
 libinput
+seatd
 xorg-xwayland
 # --- Fonts, toolkit and apps ---
 gtk4

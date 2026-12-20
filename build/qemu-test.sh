@@ -66,7 +66,7 @@ command -v qemu-system-x86_64 >/dev/null 2>&1 || die "missing required tool: qem
 
 ACCEL=()
 if [ -r /dev/kvm ] && [ -w /dev/kvm ]; then
-    ACCEL=(-enable-kvm -cpu host)
+    ACCEL=(-enable-kvm)
 fi
 
 find_first() {
@@ -84,12 +84,18 @@ OVMF_CODE=$(find_first \
     /usr/share/edk2/x64/OVMF_CODE.4m.fds \
     /usr/share/edk2/x64/OVMF_CODE.fd \
     /usr/share/edk2-ovmf/x64/OVMF_CODE.fd \
-    /usr/share/ovmf/x64/OVMF_CODE.fd || true)
+    /usr/share/ovmf/x64/OVMF_CODE.fd \
+    /usr/share/OVMF/OVMF_CODE_4M.fd \
+    /usr/share/OVMF/OVMF_CODE.fd \
+    /usr/share/ovmf/OVMF_CODE.fd || true)
 OVMF_VARS=$(find_first \
     /usr/share/edk2/x64/OVMF_VARS.4m.fds \
     /usr/share/edk2/x64/OVMF_VARS.fd \
     /usr/share/edk2-ovmf/x64/OVMF_VARS.fd \
-    /usr/share/ovmf/x64/OVMF_VARS.fd || true)
+    /usr/share/ovmf/x64/OVMF_VARS.fd \
+    /usr/share/OVMF/OVMF_VARS_4M.fd \
+    /usr/share/ovmf/OVMF_VARS.fd \
+    /usr/share/ovmf/OVMF_VARS.fd || true)
 
 TMP=$(mktemp -d)
 cleanup() {
@@ -104,8 +110,12 @@ boot_mode() {
     local pid deadline ok
     : >"$serial"
     args=(
-        -m 4096 -smp 2 -cdrom "$ISO" -boot d
-        -display none -monitor none -no-reboot
+        -machine q35 -cpu max
+        -m 4096 -smp 4
+        -drive "id=cd,if=none,format=raw,media=cdrom,readonly=on,file=$ISO"
+        -device "virtio-scsi-pci,id=scsi0"
+        -device "scsi-cd,bus=scsi0.0,drive=cd"
+        -boot d -display none -monitor none -no-reboot
         -serial "file:$serial"
         -net none
     )
@@ -141,7 +151,7 @@ boot_mode() {
     if [ "$ok" -ne 1 ]; then
         printf 'qemu-test.sh: %s boot did not print ROBIN-BOOT-OK %s within %ss\n' \
             "$mode" "$EDITION" "$TIMEOUT" >&2
-        tail -n 20 "$serial" >&2 || true
+        tail -n 150 "$serial" >&2 || true
         return 1
     fi
     printf '==> %s boot printed ROBIN-BOOT-OK %s\n' "$mode" "$EDITION"

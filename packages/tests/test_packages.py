@@ -166,15 +166,10 @@ def test_edition_packages_are_consistent():
         assert "robin-edition" in values["PROVIDES"].split()
         assert "robin-edition" in values["CONFLICTS"].split()
         backup = set(values["BACKUP"].split())
-        assert {"etc/os-release", "etc/issue", "etc/motd", "etc/lsb-release", "etc/greetd/config.toml"} <= backup
+        assert {"etc/os-release", "etc/motd", "etc/lsb-release"} <= backup
+        assert "etc/issue" not in text and "etc/greetd" not in text and "etc/robin" not in text
         assert "PYTHONPATH=tools/branding python3 -m robinbranding build --edition \"$_edition\"" in text
-        assert 'printf \'%s\\n\' "$_edition" >"$pkgdir/etc/robin/edition"' in text
-        assert 'for f in os-release issue motd lsb-release; do' in text
-        greetd = text.split("config.toml\" <<'EOF'", 1)[1].split("EOF", 1)[0]
-        assert 'command = "/usr/bin/robin-comp --backend drm --client /usr/bin/robin-greeter"' in greetd
-        assert "robin-greeter" in greetd
-        assert "initial_session" not in greetd
-        assert "robin-session" not in greetd
+        assert 'for f in os-release motd lsb-release; do' in text
         assert 'ln -s /usr/lib/systemd/system/greetd.service "$pkgdir/etc/systemd/system/display-manager.service"' in text
 
 
