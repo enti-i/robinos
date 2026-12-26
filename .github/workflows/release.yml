@@ -54,7 +54,7 @@ jobs:
           mkdir -p site/x86_64
           cp artifacts/repo/x86_64/* site/x86_64/
           printf '<!doctype html><meta charset="utf-8"><title>robin-local</title><h1>robin-local pacman repository</h1><p>Add [robin-local] from the repository root to pacman.conf.</p>\n' > site/index.html
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: site
   pages:
